@@ -353,14 +353,8 @@ function Navbar() {
             About
           </NavLink>
 
-          {/* CONTACT */}
-
-          <NavLink
-            to="/contact"
-            onClick={closeMenu}
-            className="nav-item"
-          >
-            Contact
+          <NavLink to="/categories" onClick={closeMenu} className="nav-item">
+            Categories
           </NavLink>
 
           {/* MOBILE LOGIN / SIGNUP */}
