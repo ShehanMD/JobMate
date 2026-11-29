@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import "./Home.css";
 
-
 function TypingHeading() {
   const words = [
     "Discover Opportunities",
@@ -65,23 +64,17 @@ function TypingHeading() {
   );
 }
 
-
-
 function JobMateLineAnimation() {
   return (
     <div className="premium-scene">
       <div className="premium-glow"></div>
 
       <div className="premium-image-wrap">
-
-        {/* Soft green aura */}
         <div className="premium-aura"></div>
 
-        {/* Orbit rings */}
         <div className="premium-orbit premium-orbit-one"></div>
         <div className="premium-orbit premium-orbit-two"></div>
 
-        {/* Floating particles */}
         <div className="premium-particles">
           <span></span>
           <span></span>
@@ -93,14 +86,12 @@ function JobMateLineAnimation() {
           <span></span>
         </div>
 
-        {/* Original image */}
         <img
           src="/pattajobs-handshake.png"
           alt="PattaJobs connecting a business owner with a worker"
           className="premium-handshake-image"
         />
 
-        {/* Pencil tracing */}
         <img
           src="/pattajobs-pencil-trace-11s.svg"
           alt=""
@@ -108,9 +99,7 @@ function JobMateLineAnimation() {
           className="premium-pencil-trace"
         />
 
-        {/* Green light sweep */}
         <div className="premium-light-sweep"></div>
-
       </div>
 
       <div className="premium-caption">
@@ -120,7 +109,6 @@ function JobMateLineAnimation() {
   );
 }
 
-
 /* =========================================
    WORKER CATEGORIES
 ========================================= */
@@ -128,31 +116,37 @@ function JobMateLineAnimation() {
 const workerCategories = [
   {
     title: "Electricians",
+    slug: "electricians",
     description: "Electrical repairs and installations",
     icon: Zap,
   },
   {
     title: "Plumbers",
+    slug: "plumbers",
     description: "Water systems and plumbing services",
     icon: Droplets,
   },
   {
     title: "Carpenters",
+    slug: "carpenters",
     description: "Woodwork and furniture services",
     icon: Hammer,
   },
   {
     title: "Painters",
+    slug: "painters",
     description: "Interior and exterior painting",
     icon: Paintbrush,
   },
   {
     title: "Technicians",
+    slug: "technicians",
     description: "Technical repairs and maintenance",
     icon: Wrench,
   },
   {
     title: "Construction Workers",
+    slug: "construction-workers",
     description: "Construction and building services",
     icon: HardHat,
   },
@@ -165,13 +159,10 @@ const workerCategories = [
 function Home() {
   return (
     <main className="home-page">
-
       {/* HERO SECTION */}
       <section className="hero-section">
         <div className="hero-container">
-
           <div className="hero-content">
-
             <div className="hero-badge">
               <span className="hero-badge-dot" />
               Sri Lanka's Job & Skilled Worker Platform
@@ -190,7 +181,7 @@ function Home() {
             </p>
 
             <div className="hero-buttons">
-              <Link to="/jobs" className="btn-primary" >
+              <Link to="/jobs" className="btn-primary">
                 <Search size={18} />
                 Browse Jobs
                 <ArrowRight size={17} />
@@ -199,6 +190,12 @@ function Home() {
               <Link to="/workers" className="btn-secondary">
                 <Users size={18} />
                 Find Skilled Workers
+              </Link>
+
+              <Link to="/register" className="btn-primary join-worker-btn">
+                <UserPlus size={18} />
+                Join as a Worker
+                <ArrowRight size={17} />
               </Link>
             </div>
 
@@ -213,21 +210,18 @@ function Home() {
                 <span>Simple Connections</span>
               </div>
             </div>
-
           </div>
 
           {/* NEW LINE DRAWING ANIMATION */}
           <div className="hero-animation-area">
             <JobMateLineAnimation />
           </div>
-
         </div>
       </section>
 
       {/* SERVICES */}
       <section className="services-section">
         <div className="section-container">
-
           <div className="section-heading">
             <span className="section-tag">WHAT WE OFFER</span>
             <h2>Everything You Need in One Place</h2>
@@ -238,7 +232,6 @@ function Home() {
           </div>
 
           <div className="services-grid">
-
             <article className="service-card">
               <div className="service-icon">
                 <BriefcaseBusiness size={30} />
@@ -273,7 +266,6 @@ function Home() {
                 Find Workers <ArrowRight size={17} />
               </Link>
             </article>
-
           </div>
         </div>
       </section>
@@ -281,7 +273,6 @@ function Home() {
       {/* LATEST JOBS */}
       <section className="jobs-section">
         <div className="section-container">
-
           <div className="section-heading">
             <span className="section-tag">CAREER OPPORTUNITIES</span>
             <h2>Latest Job Vacancies</h2>
@@ -306,14 +297,12 @@ function Home() {
               Explore Jobs <ArrowRight size={17} />
             </Link>
           </div>
-
         </div>
       </section>
 
       {/* WORKER CATEGORIES */}
       <section className="categories-section">
         <div className="section-container">
-
           <div className="section-heading">
             <span className="section-tag">SKILLED PROFESSIONALS</span>
             <h2>Find Workers by Category</h2>
@@ -328,7 +317,7 @@ function Home() {
 
               return (
                 <Link
-                  to="/workers"
+                  to={`/workers?category=${category.slug}`}
                   className="category-card"
                   key={category.title}
                 >
@@ -352,14 +341,12 @@ function Home() {
               Explore All Skilled Workers <ArrowRight size={17} />
             </Link>
           </div>
-
         </div>
       </section>
 
       {/* HOW IT WORKS */}
       <section className="how-section">
         <div className="section-container">
-
           <div className="section-heading">
             <span className="section-tag">SIMPLE PROCESS</span>
             <h2>How JobMate Works</h2>
@@ -370,7 +357,6 @@ function Home() {
           </div>
 
           <div className="steps-grid">
-
             <article className="step-card">
               <div className="step-number">01</div>
               <div className="step-icon">
@@ -406,7 +392,6 @@ function Home() {
                 the skilled professional.
               </p>
             </article>
-
           </div>
         </div>
       </section>
@@ -414,9 +399,7 @@ function Home() {
       {/* JOIN AS WORKER */}
       <section className="join-section">
         <div className="section-container">
-
           <div className="join-content">
-
             <div className="join-text">
               <span className="section-tag">JOIN OUR COMMUNITY</span>
 
@@ -430,12 +413,6 @@ function Home() {
                 Create your professional profile, showcase your experience,
                 and make it easier for people to find your services.
               </p>
-
-              <Link to="/register" className="btn-primary">
-                <UserPlus size={18} />
-                Join as a Worker
-                <ArrowRight size={17} />
-              </Link>
             </div>
 
             <div className="join-visual">
@@ -451,12 +428,9 @@ function Home() {
                 <BriefcaseBusiness size={23} />
               </div>
             </div>
-
           </div>
         </div>
       </section>
-
-    
     </main>
   );
 }

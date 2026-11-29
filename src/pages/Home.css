@@ -299,11 +299,27 @@
   line-height: 1.85;
 }
 
+/* Updated hero buttons */
+
 .hero-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 13px;
+  align-items: center;
+  gap: 10px;
   margin-top: 29px;
+}
+
+.hero-buttons .btn-primary,
+.hero-buttons .btn-secondary {
+  min-height: 50px;
+  padding: 0 15px;
+  gap: 8px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.hero-buttons .join-worker-btn {
+  flex-shrink: 0;
 }
 
 .hero-trust {
@@ -1038,6 +1054,13 @@
 
   .hero-buttons {
     margin-top: 23px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hero-buttons .btn-primary,
+  .hero-buttons .btn-secondary {
+    width: auto;
   }
 
   .hero-trust {
@@ -1246,7 +1269,6 @@
 /* =========================================
    PATTAJOBS PROFESSIONAL HANDSHAKE ANIMATION
 ========================================= */
-
 
 
 /* =========================================

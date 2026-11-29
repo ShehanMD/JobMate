@@ -154,6 +154,9 @@ function CreateJob() {
                 <option value="Full-time">Full-time</option>
                 <option value="Part-time">Part-time</option>
                 <option value="Internship">Internship</option>
+                <option value="Permanent">Permanent</option>
+                <option value="Temporary">Temporary</option>
+                <option value="On-contract">On-contract</option>
                 <option value="Contract">Contract</option>
                 <option value="Freelance">Freelance</option>
               </select>

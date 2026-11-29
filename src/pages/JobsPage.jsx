@@ -1,6 +1,7 @@
 
 import React, { useMemo, useState, useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useSearchParams } from "react-router-dom";
 
 import {
   Search,
@@ -89,10 +90,53 @@ const JOB_TYPES = [
   "Full-time",
   "Part-time",
   "Internship",
+  "Permanent",
+  "Temporary",
+  "On-contract",
   "Contract",
   "Freelance",
   "Remote",
 ];
+
+// ========================================
+// URL TYPE MAPPING
+// ========================================
+
+const URL_TYPE_MAP = {
+  internship: "Internship",
+  permanent: "Permanent",
+  temporary: "Temporary",
+  "on-contract": "On-contract",
+};
+
+// ========================================
+// JOB TYPE MATCHING
+// ========================================
+
+function normalizeJobType(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-");
+}
+
+function matchesJobType(jobType, selectedType) {
+  if (selectedType === "All") return true;
+
+  const actualType = normalizeJobType(jobType);
+  const filterType = normalizeJobType(selectedType);
+
+  // Support old jobs saved as "Contract"
+  // under the new "On-contract" filter.
+  if (filterType === "on-contract") {
+    return (
+      actualType === "on-contract" ||
+      actualType === "contract"
+    );
+  }
+
+  return actualType === filterType;
+}
 
 // ========================================
 // DATE FORMAT
@@ -101,7 +145,6 @@ const JOB_TYPES = [
 function formatDate(value) {
   if (!value) return "Not specified";
 
-  // Job deadlines are stored as YYYY-MM-DD strings.
   const date = new Date(`${value}T00:00:00`);
 
   if (Number.isNaN(date.getTime())) {
@@ -122,6 +165,10 @@ function formatDate(value) {
 function JobsPage() {
   const { jobs, loading, error } = usePublicJobs();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const typeParam = searchParams.get("type") || "";
+
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [typeFilter, setTypeFilter] = useState("All");
@@ -129,7 +176,23 @@ function JobsPage() {
 
   const [selectedJob, setSelectedJob] = useState(null);
 
-  // Refresh deadline check once per minute
+  // ========================================
+  // SYNC NAVBAR URL WITH JOB TYPE FILTER
+  // ========================================
+
+  useEffect(() => {
+    const normalizedType = typeParam.trim().toLowerCase();
+
+    const matchedType =
+      URL_TYPE_MAP[normalizedType] || "All";
+
+    setTypeFilter(matchedType);
+  }, [typeParam]);
+
+  // ========================================
+  // REFRESH DEADLINE CHECK
+  // ========================================
+
   const [dateCheck, setDateCheck] = useState(Date.now());
 
   useEffect(() => {
@@ -159,7 +222,6 @@ function JobsPage() {
   // ========================================
 
   const filteredJobs = useMemo(() => {
-    // Re-check deadlines when dateCheck changes.
     void dateCheck;
 
     return jobs.filter((job) => {
@@ -178,9 +240,10 @@ function JobsPage() {
         categoryFilter === "All" ||
         job.category === categoryFilter;
 
-      const matchesType =
-        typeFilter === "All" ||
-        job.type === typeFilter;
+      const matchesType = matchesJobType(
+        job.type,
+        typeFilter
+      );
 
       const matchesLocation =
         locationFilter === "All" ||
@@ -211,6 +274,12 @@ function JobsPage() {
     setCategoryFilter("All");
     setTypeFilter("All");
     setLocationFilter("All");
+
+    setSearchParams((previousParams) => {
+      const nextParams = new URLSearchParams(previousParams);
+      nextParams.delete("type");
+      return nextParams;
+    });
   };
 
   const hasActiveFilters =
@@ -243,10 +312,9 @@ function JobsPage() {
           className="jobs-hero-content"
           variants={pageVariants}
         >
-          <motion.span 
+          <motion.span
             className="jobs-hero-label"
             variants={fadeUp}
-          
           >
             FIND YOUR NEXT OPPORTUNITY
           </motion.span>
@@ -312,6 +380,7 @@ function JobsPage() {
           <div className="jobs-filter-controls">
 
             {/* SEARCH */}
+
             <div className="jobs-search-box">
               <Search size={20} />
 
@@ -324,6 +393,7 @@ function JobsPage() {
             </div>
 
             {/* CATEGORY */}
+
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
@@ -338,6 +408,7 @@ function JobsPage() {
             </select>
 
             {/* JOB TYPE */}
+
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
@@ -352,6 +423,7 @@ function JobsPage() {
             </select>
 
             {/* LOCATION */}
+
             <select
               value={locationFilter}
               onChange={(e) => setLocationFilter(e.target.value)}

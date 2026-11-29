@@ -1,9 +1,10 @@
-
 import React, {
   useEffect,
   useMemo,
   useState,
 } from "react";
+
+import { useSearchParams } from "react-router-dom";
 
 import { AnimatePresence, motion } from "motion/react";
 
@@ -61,10 +62,27 @@ const WORKER_SKILLS = [
 ];
 
 // ======================================
+// URL CATEGORY SLUGS
+// ======================================
+
+const WORKER_CATEGORY_MAP = {
+  electricians: "Electrician",
+  plumbers: "Plumber",
+  carpenters: "Carpenter",
+  painters: "Painter",
+  technicians: "Technician",
+  "construction-workers": "Construction Worker",
+  others: "Other",
+};
+
+// ======================================
 // SKILLED WORKERS PAGE
 // ======================================
 
 function SkilledWorkers() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryParam = searchParams.get("category") || "";
+
   const [ads, setAds] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -78,6 +96,23 @@ function SkilledWorkers() {
 
   // Refresh expiry calculations every minute.
   const [dateCheck, setDateCheck] = useState(Date.now());
+
+  // ======================================
+  // SYNC CATEGORY FILTER WITH URL
+  // ======================================
+
+  useEffect(() => {
+    const normalizedCategory = categoryParam.trim().toLowerCase();
+
+    const matchedSkill =
+      WORKER_CATEGORY_MAP[normalizedCategory] ||
+      WORKER_SKILLS.find(
+        (skill) => skill.toLowerCase() === normalizedCategory
+      ) ||
+      "";
+
+    setSelectedSkill(matchedSkill);
+  }, [categoryParam]);
 
   // ======================================
   // FIRESTORE REAL-TIME LISTENER
@@ -174,6 +209,12 @@ function SkilledWorkers() {
     setSearchTerm("");
     setSelectedSkill("");
     setSelectedDistrict("");
+
+    setSearchParams((params) => {
+      const nextParams = new URLSearchParams(params);
+      nextParams.delete("category");
+      return nextParams;
+    });
   };
 
   // ======================================
@@ -365,8 +406,8 @@ function SkilledWorkers() {
         {!loading && error && (
           <motion.div
             className="sw-empty"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
           >
             <AlertTriangleIcon />
             <h3>Unable to Load Services</h3>
