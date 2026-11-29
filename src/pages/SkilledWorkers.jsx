@@ -5,7 +5,10 @@ import React, {
   useState,
 } from "react";
 
-import { AnimatePresence, motion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+} from "motion/react";
 
 import {
   Search,
@@ -19,12 +22,19 @@ import {
   Clock,
   X,
   Wrench,
+  Award,
+  CalendarDays,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  BarChart3,
 } from "lucide-react";
 
 import {
   subscribeToApprovedWorkerAds,
   getRemainingDays,
   isWorkerAdExpired,
+  recordWorkerAdView,
 } from "../services/workerAdService";
 
 import "./SkilledWorkers.css";
@@ -61,6 +71,72 @@ const WORKER_SKILLS = [
 ];
 
 // ======================================
+// HELPER: DISPLAY VALUE
+// ======================================
+
+const displayValue = (value) => {
+  if (
+    value === undefined ||
+    value === null ||
+    value === ""
+  ) {
+    return "Not provided";
+  }
+
+  if (Array.isArray(value)) {
+    return value.length > 0
+      ? value.join(", ")
+      : "Not provided";
+  }
+
+  return String(value);
+};
+
+// ======================================
+// HELPER: FORMAT DATE
+// ======================================
+
+const formatDate = (value) => {
+  if (!value) return "Not provided";
+
+  const date =
+    typeof value.toDate === "function"
+      ? value.toDate()
+      : new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Not provided";
+  }
+
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+// ======================================
+// HELPER: PHONE LINK
+// ======================================
+
+const getPhoneLink = (phone) => {
+  return `tel:${String(phone || "").replace(/[^\d+]/g, "")}`;
+};
+
+// ======================================
+// HELPER: VERIFICATION
+// ======================================
+
+const isWorkerVerified = (ad) => {
+  return (
+    ad?.isVerified === true ||
+    String(
+      ad?.workerProfile?.verificationStatus || ""
+    ).toLowerCase() === "verified"
+  );
+};
+
+// ======================================
 // SKILLED WORKERS PAGE
 // ======================================
 
@@ -68,15 +144,19 @@ function SkilledWorkers() {
   const [ads, setAds] = useState([]);
 
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState("");
 
+  const [viewError, setViewError] = useState("");
+
   const [searchTerm, setSearchTerm] = useState("");
+
   const [selectedSkill, setSelectedSkill] = useState("");
+
   const [selectedDistrict, setSelectedDistrict] = useState("");
 
   const [selectedAd, setSelectedAd] = useState(null);
 
-  // Refresh expiry calculations every minute.
   const [dateCheck, setDateCheck] = useState(Date.now());
 
   // ======================================
@@ -92,8 +172,12 @@ function SkilledWorkers() {
         setLoading(false);
         setError("");
       },
+
       (err) => {
-        console.error("Failed to load worker advertisements:", err);
+        console.error(
+          "Failed to load worker advertisements:",
+          err
+        );
 
         setError(
           "Unable to load skilled services. Please try again later."
@@ -123,11 +207,9 @@ function SkilledWorkers() {
   // ======================================
 
   const filteredAds = useMemo(() => {
-    // Recalculate remaining days when dateCheck changes.
     void dateCheck;
 
     return ads.filter((ad) => {
-      // Only currently valid approved ads.
       if (
         ad.status !== "Approved" ||
         isWorkerAdExpired(ad)
@@ -177,12 +259,48 @@ function SkilledWorkers() {
   };
 
   // ======================================
+  // OPEN DETAILS + RECORD VIEW
+  // ======================================
+
+  const handleOpenDetails = (ad) => {
+    setSelectedAd(ad);
+    setViewError("");
+
+    // Firestore transaction prevents duplicate views
+    // from the same Firebase UID.
+    recordWorkerAdView(ad.id)
+      .catch((err) => {
+        console.error("VIEW TRACKING ERROR:", {
+          code: err?.code,
+          message: err?.message,
+          error: err,
+        });
+
+        setViewError(
+          `${err?.code || "unknown"}: ${err?.message || "Unable to update view count."
+          }`
+        );
+      });
+  };
+
+  // ======================================
   // CLOSE DETAILS
   // ======================================
 
   const closeDetails = () => {
     setSelectedAd(null);
+    setViewError("");
   };
+
+  // ======================================
+  // SELECTED WORKER PROFILE
+  // ======================================
+
+  const selectedProfile =
+    selectedAd?.workerProfile || {};
+
+  const selectedWorkerVerified =
+    isWorkerVerified(selectedAd);
 
   // ======================================
   // RENDER
@@ -233,6 +351,7 @@ function SkilledWorkers() {
               {filteredAds.length} skilled services available
             </span>
           </motion.div>
+
         </motion.div>
       </motion.section>
 
@@ -242,7 +361,7 @@ function SkilledWorkers() {
 
       <div className="sw-container">
 
-        {/* SEARCH AND FILTER CARD */}
+        {/* SEARCH AND FILTER */}
 
         <motion.section
           className="sw-filter-card"
@@ -250,6 +369,7 @@ function SkilledWorkers() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
         >
+
           <div className="sw-filter-header">
             <h2>Find Skilled Workers</h2>
 
@@ -257,6 +377,7 @@ function SkilledWorkers() {
               Search by service, skill, or district to find the right person.
             </p>
           </div>
+
 
           <div className="sw-filter-controls">
 
@@ -273,7 +394,8 @@ function SkilledWorkers() {
               />
             </div>
 
-            {/* SKILL FILTER */}
+
+            {/* SKILL */}
 
             <select
               value={selectedSkill}
@@ -286,13 +408,17 @@ function SkilledWorkers() {
                   {skill}
                 </option>
               ))}
+
             </select>
 
-            {/* DISTRICT FILTER */}
+
+            {/* DISTRICT */}
 
             <select
               value={selectedDistrict}
-              onChange={(e) => setSelectedDistrict(e.target.value)}
+              onChange={(e) =>
+                setSelectedDistrict(e.target.value)
+              }
             >
               <option value="">All Districts</option>
 
@@ -301,7 +427,9 @@ function SkilledWorkers() {
                   {district}
                 </option>
               ))}
+
             </select>
+
 
             {/* RESET */}
 
@@ -317,7 +445,9 @@ function SkilledWorkers() {
             </motion.button>
 
           </div>
+
         </motion.section>
+
 
         {/* ==================================
             RESULTS HEADER
@@ -329,6 +459,7 @@ function SkilledWorkers() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.2 }}
         >
+
           <div>
             <h2>Available Skilled Services</h2>
 
@@ -341,10 +472,12 @@ function SkilledWorkers() {
             {filteredAds.length}{" "}
             {filteredAds.length === 1 ? "Result" : "Results"}
           </span>
+
         </motion.div>
 
+
         {/* ==================================
-            LOADING STATE
+            LOADING
         ================================== */}
 
         {loading && (
@@ -354,12 +487,14 @@ function SkilledWorkers() {
             animate={{ opacity: 1 }}
           >
             <div className="jobs-loader" />
+
             <p>Loading skilled services...</p>
           </motion.div>
         )}
 
+
         {/* ==================================
-            ERROR STATE
+            ERROR
         ================================== */}
 
         {!loading && error && (
@@ -368,27 +503,36 @@ function SkilledWorkers() {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <AlertTriangleIcon />
+            <ShieldCheck size={38} />
+
             <h3>Unable to Load Services</h3>
+
             <p>{error}</p>
           </motion.div>
         )}
+
 
         {/* ==================================
             WORKER CARDS
         ================================== */}
 
         {!loading && !error && filteredAds.length > 0 && (
+
           <div className="sw-grid">
 
             <AnimatePresence mode="popLayout">
+
               {filteredAds.map((ad, index) => {
+
                 const daysLeft = getRemainingDays(
                   ad.approvedAt,
                   ad.expiresAt
                 );
 
+                const verified = isWorkerVerified(ad);
+
                 return (
+
                   <motion.article
                     key={ad.id}
                     className="sw-card"
@@ -432,13 +576,15 @@ function SkilledWorkers() {
 
                     </div>
 
-                    {/* SERVICE TITLE */}
+
+                    {/* TITLE */}
 
                     <h3 className="sw-card-title">
                       {ad.title}
                     </h3>
 
-                    {/* WORKER NAME */}
+
+                    {/* WORKER NAME + VERIFICATION */}
 
                     <div className="sw-worker-row">
 
@@ -447,17 +593,22 @@ function SkilledWorkers() {
                         {ad.workerName || "Skilled Worker"}
                       </span>
 
-                      {ad.isVerified && (
-                        <span
-                          className="sw-verified-chip"
-                          title="Verified Worker"
-                        >
+
+                      <span
+                        className={`sw-verified-chip ${verified ? "" : "not-verified"
+                          }`}
+                      >
+                        {verified ? (
                           <ShieldCheck size={13} />
-                          Verified
-                        </span>
-                      )}
+                        ) : (
+                          <XCircle size={13} />
+                        )}
+
+                        {verified ? "Verified" : "Not Verified"}
+                      </span>
 
                     </div>
+
 
                     {/* DESCRIPTION */}
 
@@ -465,6 +616,7 @@ function SkilledWorkers() {
                       {ad.description ||
                         "Contact the worker for more service details."}
                     </p>
+
 
                     {/* LOCATION AND RATE */}
 
@@ -481,24 +633,27 @@ function SkilledWorkers() {
 
                     </div>
 
+
                     {/* ACTION BUTTONS */}
 
                     <div className="sw-card-footer">
 
                       <a
-                        href={`tel:${String(ad.workerPhone || "").replace(/[^\d+]/g, "")}`}
+                        href={getPhoneLink(ad.workerPhone)}
                         className="sw-call-btn"
                       >
                         <Phone size={15} />
+
                         <span>
                           {ad.workerPhone || "Number unavailable"}
                         </span>
                       </a>
 
+
                       <motion.button
                         type="button"
                         className="sw-view-btn"
-                        onClick={() => setSelectedAd(ad)}
+                        onClick={() => handleOpenDetails(ad)}
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
                       >
@@ -508,9 +663,11 @@ function SkilledWorkers() {
 
                     </div>
 
+
                     {/* EXPIRY */}
 
                     <div className="sw-card-expiry">
+
                       <Clock size={12} />
 
                       <span>
@@ -518,27 +675,35 @@ function SkilledWorkers() {
                           ? "Valid for 1 more day"
                           : `Valid for ${daysLeft} more days`}
                       </span>
+
                     </div>
 
                   </motion.article>
+
                 );
+
               })}
+
             </AnimatePresence>
 
           </div>
+
         )}
+
 
         {/* ==================================
             EMPTY STATE
         ================================== */}
 
         {!loading && !error && filteredAds.length === 0 && (
+
           <motion.div
             className="sw-empty"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
           >
+
             <Wrench size={38} />
 
             <h3>No Skilled Workers Found</h3>
@@ -559,17 +724,22 @@ function SkilledWorkers() {
                 Clear Filters
               </button>
             )}
+
           </motion.div>
+
         )}
 
       </div>
+
 
       {/* ==================================
           DETAILS MODAL
       ================================== */}
 
       <AnimatePresence>
+
         {selectedAd && (
+
           <motion.div
             className="sw-modal-overlay"
             initial={{ opacity: 0 }}
@@ -577,6 +747,7 @@ function SkilledWorkers() {
             exit={{ opacity: 0 }}
             onClick={closeDetails}
           >
+
             <motion.div
               className="sw-modal"
               initial={{
@@ -602,15 +773,20 @@ function SkilledWorkers() {
               onClick={(e) => e.stopPropagation()}
             >
 
+              {/* MODAL HEADER */}
+
               <div className="sw-modal-header">
 
                 <div>
+
                   <span className="sw-skill-tag">
                     {selectedAd.skill}
                   </span>
 
                   <h2>{selectedAd.title}</h2>
+
                 </div>
+
 
                 <button
                   type="button"
@@ -623,9 +799,12 @@ function SkilledWorkers() {
 
               </div>
 
+
               <div className="sw-modal-body">
 
-                {/* WORKER INFORMATION */}
+                {/* ==================================
+                    WORKER INFORMATION
+                ================================== */}
 
                 <div className="sw-modal-worker-box">
 
@@ -636,49 +815,80 @@ function SkilledWorkers() {
                     </div>
 
                     <div>
-                      <strong>{selectedAd.workerName}</strong>
+
+                      <strong>
+                        {selectedAd.workerName || "Skilled Worker"}
+                      </strong>
 
                       <span>
                         <MapPin size={13} />
                         {selectedAd.district}, Sri Lanka
                       </span>
 
-                      {selectedAd.isVerified && (
-                        <span className="sw-verified-chip">
+                      <span
+                        className={`sw-verified-chip ${selectedWorkerVerified
+                            ? ""
+                            : "not-verified"
+                          }`}
+                      >
+                        {selectedWorkerVerified ? (
                           <ShieldCheck size={13} />
-                          Verified
-                        </span>
-                      )}
+                        ) : (
+                          <XCircle size={13} />
+                        )}
+
+                        {selectedWorkerVerified
+                          ? "Verified Worker"
+                          : "Not Verified"}
+                      </span>
+
                     </div>
 
                   </div>
 
                   <div className="sw-modal-rate">
-                    {selectedAd.rate}
+                    {selectedAd.rate || "Contact for rate"}
                   </div>
 
                 </div>
 
-                {/* DESCRIPTION */}
+
+                {/* ==================================
+                    SERVICE DESCRIPTION
+                ================================== */}
 
                 <div className="sw-modal-section">
+
                   <h4>Service Description</h4>
 
                   <p>
                     {selectedAd.description ||
                       "No additional description provided. Call the worker directly for details."}
                   </p>
+
                 </div>
 
-                {/* SERVICE DETAILS */}
+
+                {/* ==================================
+                    SERVICE INFORMATION
+                ================================== */}
 
                 <div className="sw-modal-section">
+
                   <h4>Service Information</h4>
 
-                  <p>Skill: {selectedAd.skill}</p>
+                  <p>
+                    Skill: {selectedAd.skill || "Not provided"}
+                  </p>
+
                   <p>
                     Location: {selectedAd.district}, Sri Lanka
                   </p>
+
+                  <p>
+                    Expected Rate: {displayValue(selectedAd.rate)}
+                  </p>
+
                   <p>
                     Valid for{" "}
                     {getRemainingDays(
@@ -687,20 +897,239 @@ function SkilledWorkers() {
                     )}{" "}
                     more days
                   </p>
+
                 </div>
 
-                {/* CONTACT */}
+
+                {/* ==================================
+                    PROFESSIONAL INFORMATION
+                ================================== */}
+
+                <div className="sw-professional-info">
+
+                  <div className="sw-professional-heading">
+                    <Briefcase size={19} />
+
+                    <div>
+                      <h4>Professional Information</h4>
+
+                      <p>
+                        Work experience, qualifications and skills
+                      </p>
+                    </div>
+
+                  </div>
+
+
+                  <div className="sw-professional-grid">
+
+                    {/* MAIN SKILL */}
+
+                    <div className="sw-professional-item">
+
+                      <Briefcase size={17} />
+
+                      <div>
+                        <span>Main Skill</span>
+
+                        <strong>
+                          {displayValue(
+                            selectedProfile.skill ||
+                            selectedAd.skill
+                          )}
+                        </strong>
+                      </div>
+
+                    </div>
+
+
+                    {/* EXPERIENCE */}
+
+                    <div className="sw-professional-item">
+
+                      <Clock size={17} />
+
+                      <div>
+                        <span>Experience</span>
+
+                        <strong>
+                          {selectedProfile.experienceYears !== "" &&
+                            selectedProfile.experienceYears !== undefined &&
+                            selectedProfile.experienceYears !== null
+                            ? `${selectedProfile.experienceYears} years`
+                            : "Not provided"}
+                        </strong>
+                      </div>
+
+                    </div>
+
+
+                    {/* OTHER SKILLS */}
+
+                    <div className="sw-professional-item">
+
+                      <Award size={17} />
+
+                      <div>
+                        <span>Other Skills</span>
+
+                        <strong>
+                          {displayValue(selectedProfile.skills)}
+                        </strong>
+                      </div>
+
+                    </div>
+
+
+                    {/* QUALIFICATIONS */}
+
+                    <div className="sw-professional-item">
+
+                      <FileText size={17} />
+
+                      <div>
+                        <span>Qualifications</span>
+
+                        <strong>
+                          {displayValue(
+                            selectedProfile.qualifications
+                          )}
+                        </strong>
+                      </div>
+
+                    </div>
+
+
+                    {/* PREVIOUS EXPERIENCE */}
+
+                    <div className="sw-professional-item">
+
+                      <Briefcase size={17} />
+
+                      <div>
+                        <span>Previous Work Experience</span>
+
+                        <strong>
+                          {displayValue(
+                            selectedProfile.workExperience
+                          )}
+                        </strong>
+                      </div>
+
+                    </div>
+
+
+                    {/* EXPECTED RATE */}
+
+                    <div className="sw-professional-item">
+
+                      <BarChart3 size={17} />
+
+                      <div>
+                        <span>Expected Salary / Rate</span>
+
+                        <strong>
+                          {displayValue(
+                            selectedProfile.expectedSalary
+                          )}
+                        </strong>
+                      </div>
+
+                    </div>
+
+
+                    {/* AVAILABILITY */}
+
+                    <div className="sw-professional-item">
+
+                      <CalendarDays size={17} />
+
+                      <div>
+                        <span>Availability</span>
+
+                        <strong>
+                          {displayValue(
+                            selectedProfile.availability
+                          )}
+                        </strong>
+                      </div>
+
+                    </div>
+
+
+                    {/* VERIFIED DATE */}
+
+                    <div className="sw-professional-item">
+
+                      <ShieldCheck size={17} />
+
+                      <div>
+                        <span>Verified Date</span>
+
+                        <strong>
+                          {selectedWorkerVerified
+                            ? formatDate(selectedProfile.verifiedAt)
+                            : "Not verified yet"}
+                        </strong>
+                      </div>
+
+                    </div>
+
+                  </div>
+
+
+                  {/* VERIFICATION STATUS */}
+
+                  <div
+                    className={`sw-modal-verification ${selectedWorkerVerified
+                        ? "verified"
+                        : "not-verified"
+                      }`}
+                  >
+
+                    {selectedWorkerVerified ? (
+                      <CheckCircle2 size={18} />
+                    ) : (
+                      <XCircle size={18} />
+                    )}
+
+                    <span>
+                      {selectedWorkerVerified
+                        ? "This worker has been verified by PattaJobs."
+                        : "This worker has not been verified by PattaJobs yet."}
+                    </span>
+
+                  </div>
+
+                </div>
+
+
+                {/* VIEW ERROR */}
+
+                {viewError && (
+                  <p className="sw-view-error" role="status">
+                    {viewError}
+                  </p>
+                )}
+
+
+                {/* ==================================
+                    CONTACT
+                ================================== */}
 
                 <div className="sw-modal-contact">
 
                   <a
-                    href={`tel:${String(selectedAd.workerPhone || "").replace(/[^\d+]/g, "")}`}
+                    href={getPhoneLink(selectedAd.workerPhone)}
                     className="sw-modal-call-btn"
                   >
+
                     <Phone size={18} />
+
                     <span>
-                      Call {selectedAd.workerPhone}
+                      Call {selectedAd.workerPhone || "Worker"}
                     </span>
+
                   </a>
 
                 </div>
@@ -708,17 +1137,15 @@ function SkilledWorkers() {
               </div>
 
             </motion.div>
+
           </motion.div>
+
         )}
+
       </AnimatePresence>
 
     </div>
   );
-}
-
-// Small icon for error state
-function AlertTriangleIcon() {
-  return <ShieldCheck size={38} />;
 }
 
 export default SkilledWorkers;

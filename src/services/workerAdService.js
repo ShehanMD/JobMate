@@ -11,7 +11,13 @@ import {
   Timestamp,
   updateDoc,
   where,
+  runTransaction,
 } from "firebase/firestore";
+
+import {
+  signInAnonymously,
+  getIdTokenResult,
+} from "firebase/auth";
 
 import { auth, db } from "../firebase/firebase";
 
@@ -27,29 +33,55 @@ const toDate = (value) => {
   const date =
     typeof value.toDate === "function"
       ? value.toDate()
-      : new Date(value);
+      : value instanceof Date
+        ? value
+        : new Date(value);
 
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
 // ======================================
+// PUBLIC WORKER DETAILS
+// ======================================
+
+// Do not include private information such as
+// email, date of birth, gender or full address.
+
+const getPublicWorkerDetails = (profile) => ({
+  skill: profile.skill ?? "",
+  experienceYears: profile.experienceYears ?? "",
+  skills: profile.skills ?? "",
+  qualifications: profile.qualifications ?? "",
+  workExperience: profile.workExperience ?? "",
+  expectedSalary: profile.expectedSalary ?? "",
+  availability: profile.availability ?? "",
+  verificationStatus: profile.verificationStatus || "Pending",
+  verifiedAt: profile.verifiedAt ?? null,
+});
+
+// ======================================
 // REMAINING DAYS
 // ======================================
 
-export const getRemainingDays = (approvedAt, expiresAt = null) => {
+export const getRemainingDays = (
+  approvedAt,
+  expiresAt = null
+) => {
   const approvalDate = toDate(approvedAt);
 
   if (!approvalDate) return 0;
 
   const expiryDate =
     toDate(expiresAt) ||
-    new Date(approvalDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+    new Date(
+      approvalDate.getTime() + 7 * 24 * 60 * 60 * 1000
+    );
 
   return Math.max(
     0,
     Math.ceil(
       (expiryDate.getTime() - Date.now()) /
-      (24 * 60 * 60 * 1000)
+        (24 * 60 * 60 * 1000)
     )
   );
 };
@@ -59,14 +91,15 @@ export const getRemainingDays = (approvedAt, expiresAt = null) => {
 // ======================================
 
 export const isWorkerAdExpired = (ad) => {
+  if (!ad || ad.status !== "Approved") return false;
+
   return (
-    ad.status === "Approved" &&
     getRemainingDays(ad.approvedAt, ad.expiresAt) <= 0
   );
 };
 
 // ======================================
-// SORT
+// SORT ADS
 // ======================================
 
 const sortByDate = (ads, field = "submittedAt") => {
@@ -110,7 +143,10 @@ export const subscribeToWorkerAds = (
 // ADMIN: ALL ADS
 // ======================================
 
-export const subscribeToAllWorkerAds = (callback, onError) => {
+export const subscribeToAllWorkerAds = (
+  callback,
+  onError
+) => {
   return onSnapshot(
     workerAdsCollection,
     (snapshot) => {
@@ -159,7 +195,7 @@ export const subscribeToApprovedWorkerAds = (
 export const createWorkerAd = async (formData) => {
   const currentUser = auth.currentUser;
 
-  if (!currentUser) {
+  if (!currentUser || currentUser.isAnonymous) {
     throw new Error("LOGIN_REQUIRED");
   }
 
@@ -183,19 +219,22 @@ export const createWorkerAd = async (formData) => {
   const newAd = {
     workerId: currentUser.uid,
 
-    workerName: String(
-      formData.workerName || profile.name || ""
-    ).trim(),
+    workerName: String(profile.name || "").trim(),
 
-    workerPhone: String(
-      formData.workerPhone || profile.phone || ""
-    ).trim(),
+    workerPhone: String(profile.phone || "").trim(),
 
     title: String(formData.title || "").trim(),
-    skill: formData.skill,
-    district: formData.district,
+
+    skill: String(formData.skill || "").trim(),
+
+    district: String(formData.district || "").trim(),
+
     rate: String(formData.rate || "").trim(),
+
     description: String(formData.description || "").trim(),
+
+    // Public-safe professional information.
+    workerProfile: getPublicWorkerDetails(profile),
 
     status: "Pending",
     isVerified: false,
@@ -223,19 +262,23 @@ export const createWorkerAd = async (formData) => {
 // WORKER: EDIT / RESUBMIT
 // ======================================
 
-export const updateWorkerAd = async (adId, formData) => {
+export const updateWorkerAd = async (
+  adId,
+  formData
+) => {
   const currentUser = auth.currentUser;
 
-  if (!currentUser) {
+  if (!currentUser || currentUser.isAnonymous) {
     throw new Error("LOGIN_REQUIRED");
   }
 
   const adRef = doc(db, "workerAds", adId);
-  const snapshot = await getDoc(adRef);
+
+  const adSnapshot = await getDoc(adRef);
 
   if (
-    !snapshot.exists() ||
-    snapshot.data().workerId !== currentUser.uid
+    !adSnapshot.exists() ||
+    adSnapshot.data().workerId !== currentUser.uid
   ) {
     throw new Error("ADVERTISEMENT_NOT_FOUND");
   }
@@ -244,30 +287,39 @@ export const updateWorkerAd = async (adId, formData) => {
     doc(db, "users", currentUser.uid)
   );
 
+  if (!profileSnapshot.exists()) {
+    throw new Error("WORKER_PROFILE_NOT_FOUND");
+  }
+
+  const profile = profileSnapshot.data();
+
   if (
-    !profileSnapshot.exists() ||
-    profileSnapshot.data().status !== "Active"
+    profile.role !== "worker" ||
+    profile.status !== "Active"
   ) {
     throw new Error("WORKER_ACCOUNT_NOT_ACTIVE");
   }
 
   await updateDoc(adRef, {
-    workerName: String(
-      formData.workerName || profileSnapshot.data().name || ""
-    ).trim(),
+    workerName: String(profile.name || "").trim(),
 
-    workerPhone: String(
-      formData.workerPhone || profileSnapshot.data().phone || ""
-    ).trim(),
+    workerPhone: String(profile.phone || "").trim(),
 
     title: String(formData.title || "").trim(),
-    skill: formData.skill,
-    district: formData.district,
+
+    skill: String(formData.skill || "").trim(),
+
+    district: String(formData.district || "").trim(),
+
     rate: String(formData.rate || "").trim(),
+
     description: String(formData.description || "").trim(),
+
+    workerProfile: getPublicWorkerDetails(profile),
 
     status: "Pending",
     rejectionReason: "",
+
     approvedAt: null,
     expiresAt: null,
 
@@ -277,17 +329,18 @@ export const updateWorkerAd = async (adId, formData) => {
 };
 
 // ======================================
-// DELETE AD
+// WORKER: DELETE AD
 // ======================================
 
 export const deleteWorkerAd = async (adId) => {
   const currentUser = auth.currentUser;
 
-  if (!currentUser) {
+  if (!currentUser || currentUser.isAnonymous) {
     throw new Error("LOGIN_REQUIRED");
   }
 
   const adRef = doc(db, "workerAds", adId);
+
   const snapshot = await getDoc(adRef);
 
   if (
@@ -304,7 +357,10 @@ export const deleteWorkerAd = async (adId) => {
 // ADMIN: APPROVE AD
 // ======================================
 
-export const approveWorkerAd = async (adId, workerId) => {
+export const approveWorkerAd = async (
+  adId,
+  workerId
+) => {
   const workerSnapshot = await getDoc(
     doc(db, "users", workerId)
   );
@@ -322,41 +378,60 @@ export const approveWorkerAd = async (adId, workerId) => {
     throw new Error("WORKER_ACCOUNT_NOT_ACTIVE");
   }
 
+  const adRef = doc(db, "workerAds", adId);
+
+  const adSnapshot = await getDoc(adRef);
+
+  if (
+    !adSnapshot.exists() ||
+    adSnapshot.data().workerId !== workerId
+  ) {
+    throw new Error("ADVERTISEMENT_NOT_FOUND");
+  }
+
   const isVerified =
-    String(worker.verificationStatus || "").toLowerCase() ===
-    "verified";
+    String(
+      worker.verificationStatus || ""
+    ).toLowerCase() === "verified";
 
   const expiryDate = new Date(
     Date.now() + 7 * 24 * 60 * 60 * 1000
   );
 
-  await updateDoc(
-    doc(db, "workerAds", adId),
-    {
-      status: "Approved",
-      isVerified,
+  await updateDoc(adRef, {
+    status: "Approved",
 
-      approvedAt: serverTimestamp(),
-      expiresAt: Timestamp.fromDate(expiryDate),
+    isVerified,
 
-      rejectionReason: "",
-      updatedAt: serverTimestamp(),
-    }
-  );
+    // Refresh public professional information.
+    workerProfile: getPublicWorkerDetails(worker),
+
+    approvedAt: serverTimestamp(),
+
+    expiresAt: Timestamp.fromDate(expiryDate),
+
+    rejectionReason: "",
+
+    updatedAt: serverTimestamp(),
+  });
 };
 
 // ======================================
 // ADMIN: REJECT AD
 // ======================================
 
-export const rejectWorkerAd = async (adId, reason) => {
+export const rejectWorkerAd = async (
+  adId,
+  reason
+) => {
   await updateDoc(
     doc(db, "workerAds", adId),
     {
       status: "Rejected",
 
       rejectionReason: String(
-        reason || "Please review your advertisement and try again."
+        reason ||
+        "Please review your advertisement and try again."
       ),
 
       approvedAt: null,
@@ -375,4 +450,127 @@ export const adminDeleteWorkerAd = async (adId) => {
   await deleteDoc(
     doc(db, "workerAds", adId)
   );
+};
+
+// ======================================
+// ENSURE VIEWER AUTHENTICATION
+// ======================================
+
+// Signed-in visitors use their normal Firebase UID.
+// Guests receive a persistent anonymous Firebase UID.
+
+const getViewer = async () => {
+  if (auth.currentUser) {
+    return auth.currentUser;
+  }
+
+  const result = await signInAnonymously(auth);
+
+  return result.user;
+};
+
+// ======================================
+// RECORD UNIQUE WORKER AD VIEW
+// ======================================
+
+export const recordWorkerAdView = async (adId) => {
+  if (!adId) {
+    throw new Error("ADVERTISEMENT_ID_REQUIRED");
+  }
+
+  const viewer = await getViewer();
+
+  // Admin views are not included in public statistics.
+  const token = await getIdTokenResult(viewer);
+
+  if (token.claims.admin === true) {
+    return {
+      counted: false,
+      reason: "ADMIN_VIEW",
+    };
+  }
+
+  const adRef = doc(db, "workerAds", adId);
+
+  // One viewer can have only one view document per ad.
+  const viewRef = doc(
+    db,
+    "workerAds",
+    adId,
+    "views",
+    viewer.uid
+  );
+
+  const counted = await runTransaction(
+    db,
+    async (transaction) => {
+
+      // All reads happen before writes.
+      const adSnapshot = await transaction.get(adRef);
+
+      const viewSnapshot = await transaction.get(viewRef);
+
+      if (!adSnapshot.exists()) {
+        throw new Error("ADVERTISEMENT_NOT_FOUND");
+      }
+
+      const ad = adSnapshot.data();
+
+      // Do not count a worker viewing their own advertisement.
+      if (ad.workerId === viewer.uid) {
+        return false;
+      }
+
+      // Do not count unapproved posts.
+      if (ad.status !== "Approved") {
+        return false;
+      }
+
+      // Existing viewer: no additional view.
+      if (viewSnapshot.exists()) {
+        return false;
+      }
+
+      // Check expiry.
+      const expiryDate =
+        toDate(ad.expiresAt) ||
+        (() => {
+          const approvalDate = toDate(ad.approvedAt);
+
+          if (!approvalDate) return null;
+
+          return new Date(
+            approvalDate.getTime() +
+              7 * 24 * 60 * 60 * 1000
+          );
+        })();
+
+      if (
+        !expiryDate ||
+        expiryDate.getTime() <= Date.now()
+      ) {
+        return false;
+      }
+
+      const currentViews = Number(ad.views || 0);
+
+      // Create the unique viewer record.
+      transaction.set(viewRef, {
+        viewerId: viewer.uid,
+        createdAt: serverTimestamp(),
+      });
+
+      // Increment the advertisement counter atomically.
+      transaction.update(adRef, {
+        views: currentViews + 1,
+      });
+
+      return true;
+    }
+  );
+
+  return {
+    counted,
+    viewerId: viewer.uid,
+  };
 };

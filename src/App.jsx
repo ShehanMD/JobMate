@@ -10,13 +10,10 @@ import {
 import React, { useState, useEffect } from "react";
 import Preloader from "./components/Preloader";
 
+
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import Terms from "./pages/Terms";
 
 import UserDashboard from "./pages/dashboard/UserDashboard";
 import WorkerDashboard from "./pages/dashboard/WorkerDashboard";
@@ -27,11 +24,12 @@ import Footer from "./components/common/Footer";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import JobsPage from "./pages/JobsPage";
 
-// Chatbot Import
+// ✅ Chatbot Import (Added)
 import Chatbot from "./components/common/Chatbot";
 
 import { AuthProvider } from "./context/AuthContext";
 import { PublicJobsProvider } from "./context/PublicJobsContext";
+
 
 // Admin Pages
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -86,29 +84,15 @@ function AppContent() {
             path="/workers"
             element={<SkilledWorkers />}
           />
-
-          {/* About Us Page */}
+          
           <Route
             path="/about"
-            element={<About />}
+            element={<h1>About Page</h1>}
           />
 
-          {/* Contact Us Page */}
           <Route
             path="/contact"
-            element={<Contact />}
-          />
-
-          {/* Privacy Policy Page */}
-          <Route
-            path="/privacy"
-            element={<PrivacyPolicy />}
-          />
-
-          {/* Terms & Conditions Page */}
-          <Route
-            path="/terms"
-            element={<Terms />}
+            element={<h1>Contact Page</h1>}
           />
 
           <Route path="/login" element={<Login />} />
@@ -188,13 +172,13 @@ function AppContent() {
               element={<CreateJob />}
             />
 
-            {/* Manage Users */}
+            {/* Manage Users - Job Seekers */}
             <Route
               path="users"
               element={<ManageUsers />}
             />
 
-            {/* Manage Workers */}
+            {/* Manage Workers - Skilled Workers */}
             <Route
               path="workers"
               element={<ManageWorkers />}
@@ -221,7 +205,7 @@ function AppContent() {
         </Routes>
       </main>
 
-      {/* Chatbot - Hidden on Admin Pages */}
+      {/* ✅ Chatbot Added - Hidden on Admin Pages */}
       {!isAdminPage && <Chatbot />}
 
       {!isAdminPage && <Footer />}
@@ -240,10 +224,10 @@ function App() {
 
     return () => clearTimeout(timer);
   }, []);
-
   return (
     <>
       <Preloader isLoading={isLoading} />
+
 
       <div className="website-content">
         <BrowserRouter>
@@ -253,7 +237,10 @@ function App() {
             </AuthProvider>
           </PublicJobsProvider>
         </BrowserRouter>
+
       </div>
+
+
     </>
   );
 }
