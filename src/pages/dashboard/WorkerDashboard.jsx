@@ -178,9 +178,9 @@ function WorkerDashboard() {
     userData.location ||
     "Sri Lanka";
 
-  const isVerified =
-    String(userData.verificationStatus || "").toLowerCase() === "verified"
-    userData.isVerified === true;
+const isVerified =
+  String(userData.verificationStatus || "").toLowerCase() === "verified" ||
+  userData.isVerified === true;
 
   // ==========================================
   // COMPONENT STATES
