@@ -6,6 +6,10 @@ import React, {
 } from "react";
 
 import {
+  useSearchParams,
+} from "react-router-dom";
+
+import {
   AnimatePresence,
   motion,
 } from "motion/react";
@@ -41,7 +45,6 @@ const pageVariants = {
 
   visible: {
     opacity: 1,
-
     transition: {
       duration: 0.4,
       staggerChildren: 0.08,
@@ -58,7 +61,6 @@ const fadeUp = {
   visible: {
     opacity: 1,
     y: 0,
-
     transition: {
       duration: 0.45,
       ease: "easeOut",
@@ -75,7 +77,6 @@ const cardVariants = {
   visible: {
     opacity: 1,
     y: 0,
-
     transition: {
       duration: 0.35,
       ease: "easeOut",
@@ -85,7 +86,6 @@ const cardVariants = {
   exit: {
     opacity: 0,
     y: 10,
-
     transition: {
       duration: 0.18,
     },
@@ -93,18 +93,58 @@ const cardVariants = {
 };
 
 // ========================================
-// FILTER OPTIONS
+// JOB CATEGORIES
+// IMPORTANT:
+// These values must match CreateJob.jsx
+// ========================================
+
+
+  // ========================================
+// JOB CATEGORIES
+// IMPORTANT:
+// These values must match CreateJob.jsx
+// and ManageJobs.jsx
 // ========================================
 
 const JOB_CATEGORIES = [
-  "IT & Software",
-  "Finance",
-  "Marketing",
-  "Sales",
-  "Design",
-  "Customer Service",
+  "Accounting, Finance & Insurance",
+  "Administrative & Office",
+  "Agriculture, Fisheries & Environment",
+  "Apparel, Fashion & Design",
+  "Architecture, Construction & Real Estate",
+  "Arts & Recreation",
+  "Aviation & Marine",
+  "Consumer Services & Retail Trade",
+  "Defense & Security",
+  "Diversified",
+  "Education & Training",
+  "Energy & Utilities",
+  "Engineering",
+  "Facilities Maintenance & Support Services",
+  "Food, Hospitality & Tourism",
+  "Government & Public Administration",
+  "Healthcare & Personal Care",
+  "Human Resources",
+  "Imports and Exports",
+  "Industrial, Manufacturing & Production",
+  "Information Technology and Services",
+  "KPO/BPO",
+  "Legal",
+  "Logistics and Supply Chain",
+  "Management Consulting",
+  "Marketing, Sales & Advertising",
+  "Media, Entertainment & Communications",
   "Other",
+  "Scientific (R&D) & Technical Services",
+  "Social service & Non-Profit/NGOs",
+  "Sports & Fitness",
+  "Telecommunications",
 ];
+
+// ========================================
+// JOB TYPES
+// Must match CreateJob.jsx
+// ========================================
 
 const JOB_TYPES = [
   "Full-time",
@@ -112,7 +152,6 @@ const JOB_TYPES = [
   "Internship",
   "Contract",
   "Freelance",
-  "Remote",
 ];
 
 // ========================================
@@ -206,6 +245,30 @@ function formatPostedAgo(value) {
 }
 
 // ========================================
+// GET VALID URL FILTER
+// ========================================
+
+function getValidJobType(value) {
+  if (!value) return "All";
+
+  const matchedType = JOB_TYPES.find(
+    (type) => type.toLowerCase() === value.toLowerCase()
+  );
+
+  return matchedType || "All";
+}
+
+function getValidJobCategory(value) {
+  if (!value) return "All";
+
+  const matchedCategory = JOB_CATEGORIES.find(
+    (category) => category.toLowerCase() === value.toLowerCase()
+  );
+
+  return matchedCategory || "All";
+}
+
+// ========================================
 // COMPANY LOGO
 // ========================================
 
@@ -248,10 +311,6 @@ function JobCard({ job, onViewDetails }) {
       }}
     >
 
-      {/* ==================================
-          JOB MAIN INFORMATION
-      ================================== */}
-
       <div className="public-job-card-main">
 
         <div className="public-job-company-icon">
@@ -292,11 +351,6 @@ function JobCard({ job, onViewDetails }) {
 
       </div>
 
-
-      {/* ==================================
-          JOB INFORMATION
-      ================================== */}
-
       <div className="public-job-info">
 
         <span title="Location">
@@ -319,19 +373,9 @@ function JobCard({ job, onViewDetails }) {
 
       </div>
 
-
-      {/* ==================================
-          DESCRIPTION
-      ================================== */}
-
       <p className="public-job-description">
         {job.description || "Contact the company for more information."}
       </p>
-
-
-      {/* ==================================
-          CARD FOOTER
-      ================================== */}
 
       <div className="public-job-card-footer">
 
@@ -370,17 +414,91 @@ function JobCard({ job, onViewDetails }) {
 function JobsPage() {
   const { jobs, loading, error } = usePublicJobs();
 
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // ========================================
+  // FILTER STATES
+  // Initialize from URL parameters
+  // ========================================
+
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [categoryFilter, setCategoryFilter] = useState(() =>
+    getValidJobCategory(searchParams.get("category"))
+  );
 
-  const [typeFilter, setTypeFilter] = useState("All");
+  const [typeFilter, setTypeFilter] = useState(() =>
+    getValidJobType(searchParams.get("type"))
+  );
 
   const [locationFilter, setLocationFilter] = useState("All");
 
   const [selectedJob, setSelectedJob] = useState(null);
 
   const [dateCheck, setDateCheck] = useState(Date.now());
+
+  // ========================================
+  // SYNC FILTERS WITH URL
+  // Supports direct links and browser navigation
+  // ========================================
+
+  useEffect(() => {
+    const urlType = getValidJobType(
+      searchParams.get("type")
+    );
+
+    const urlCategory = getValidJobCategory(
+      searchParams.get("category")
+    );
+
+    setTypeFilter(urlType);
+    setCategoryFilter(urlCategory);
+
+  }, [searchParams]);
+
+  // ========================================
+  // UPDATE URL FILTERS
+  // ========================================
+
+  const updateUrlFilters = (newType, newCategory) => {
+    const params = new URLSearchParams(searchParams);
+
+    if (newType && newType !== "All") {
+      params.set("type", newType);
+    } else {
+      params.delete("type");
+    }
+
+    if (newCategory && newCategory !== "All") {
+      params.set("category", newCategory);
+    } else {
+      params.delete("category");
+    }
+
+    setSearchParams(params, {
+      replace: true,
+    });
+  };
+
+  // ========================================
+  // HANDLE CATEGORY CHANGE
+  // ========================================
+
+  const handleCategoryChange = (value) => {
+    setCategoryFilter(value);
+
+    updateUrlFilters(typeFilter, value);
+  };
+
+  // ========================================
+  // HANDLE JOB TYPE CHANGE
+  // ========================================
+
+  const handleTypeChange = (value) => {
+    setTypeFilter(value);
+
+    updateUrlFilters(value, categoryFilter);
+  };
 
   // ========================================
   // DEADLINE REFRESH
@@ -480,6 +598,11 @@ function JobsPage() {
     setCategoryFilter("All");
     setTypeFilter("All");
     setLocationFilter("All");
+
+    // Remove category and type from URL.
+    setSearchParams({}, {
+      replace: true,
+    });
   };
 
   const hasActiveFilters =
@@ -578,7 +701,6 @@ function JobsPage() {
 
       </motion.section>
 
-
       {/* ==================================
           MAIN CONTENT
       ================================== */}
@@ -616,7 +738,6 @@ function JobsPage() {
 
           </div>
 
-
           <div className="jobs-filter-controls">
 
             {/* SEARCH */}
@@ -634,12 +755,11 @@ function JobsPage() {
 
             </div>
 
-
             {/* CATEGORY */}
 
             <select
               value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
+              onChange={(e) => handleCategoryChange(e.target.value)}
               aria-label="Filter by category"
             >
 
@@ -653,12 +773,11 @@ function JobsPage() {
 
             </select>
 
-
             {/* JOB TYPE */}
 
             <select
               value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
+              onChange={(e) => handleTypeChange(e.target.value)}
               aria-label="Filter by job type"
             >
 
@@ -671,7 +790,6 @@ function JobsPage() {
               ))}
 
             </select>
-
 
             {/* LOCATION */}
 
@@ -690,7 +808,6 @@ function JobsPage() {
               ))}
 
             </select>
-
 
             {/* RESET */}
 
@@ -718,7 +835,6 @@ function JobsPage() {
             </motion.button>
 
           </div>
-
 
           {/* ACTIVE FILTERS */}
 
@@ -759,7 +875,6 @@ function JobsPage() {
           )}
 
         </motion.div>
-
 
         {/* ==================================
             RESULTS HEADER
@@ -809,7 +924,6 @@ function JobsPage() {
 
         </motion.div>
 
-
         {/* ==================================
             LOADING
         ================================== */}
@@ -829,7 +943,6 @@ function JobsPage() {
           </motion.div>
 
         )}
-
 
         {/* ==================================
             ERROR
@@ -858,7 +971,6 @@ function JobsPage() {
           </motion.div>
 
         )}
-
 
         {/* ==================================
             JOB CARDS
@@ -892,7 +1004,6 @@ function JobsPage() {
             </motion.div>
 
           )}
-
 
         {/* ==================================
             EMPTY STATE
@@ -942,7 +1053,6 @@ function JobsPage() {
           )}
 
       </section>
-
 
       {/* ==================================
           JOB DETAILS MODAL
@@ -1007,7 +1117,6 @@ function JobsPage() {
 
                 </div>
 
-
                 <button
                   type="button"
                   onClick={closeJobDetails}
@@ -1017,7 +1126,6 @@ function JobsPage() {
                 </button>
 
               </div>
-
 
               {/* MODAL CONTENT */}
 
@@ -1093,7 +1201,6 @@ function JobsPage() {
 
                 </div>
 
-
                 {/* DESCRIPTION */}
 
                 <div className="public-job-detail-section">
@@ -1106,7 +1213,6 @@ function JobsPage() {
                   </p>
 
                 </div>
-
 
                 {/* REQUIREMENTS */}
 
@@ -1122,7 +1228,6 @@ function JobsPage() {
                 </div>
 
               </div>
-
 
               {/* MODAL FOOTER */}
 

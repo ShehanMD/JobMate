@@ -1,3 +1,4 @@
+
 import React, {
   useEffect,
   useMemo,
@@ -31,6 +32,58 @@ import {
 
 import "./ManageJobs.css";
 
+// ======================================
+// JOB CATEGORIES
+// Must match CreateJob.jsx and JobsPage.jsx
+// ======================================
+
+const JOB_CATEGORIES = [
+ "Accounting, Finance & Insurance",
+  "Administrative & Office",
+  "Agriculture, Fisheries & Environment",
+  "Apparel, Fashion & Design",
+  "Architecture, Construction & Real Estate",
+  "Arts & Recreation",
+  "Aviation & Marine",
+  "Consumer Services & Retail Trade",
+  "Defense & Security",
+  "Diversified",
+  "Education & Training",
+  "Energy & Utilities",
+  "Engineering",
+  "Facilities Maintenance & Support Services",
+  "Food, Hospitality & Tourism",
+  "Government & Public Administration",
+  "Healthcare & Personal Care",
+  "Human Resources",
+  "Imports and Exports",
+  "Industrial, Manufacturing & Production",
+  "Information Technology and Services",
+  "KPO/BPO",
+  "Legal",
+  "Logistics and Supply Chain",
+  "Management Consulting",
+  "Marketing, Sales & Advertising",
+  "Media, Entertainment & Communications",
+  "Other",
+  "Scientific (R&D) & Technical Services",
+  "Social service & Non-Profit/NGOs",
+  "Sports & Fitness",
+  "Telecommunications",
+];
+
+// ======================================
+// JOB TYPES
+// Must match CreateJob.jsx and Navbar.jsx
+// ======================================
+
+const JOB_TYPES = [
+  "Full-time",
+  "Part-time",
+  "Internship",
+  "Contract",
+  "Freelance",
+];
 
 // ======================================
 // ANIMATION SETTINGS
@@ -51,7 +104,6 @@ const pageAnimation = {
   },
 };
 
-
 const fadeUp = {
   hidden: {
     opacity: 0,
@@ -69,7 +121,6 @@ const fadeUp = {
   },
 };
 
-
 // ======================================
 // DISTRICT NORMALIZATION
 // ======================================
@@ -86,15 +137,12 @@ const normalizeDistrict = (location) => {
   return aliases[value] || value;
 };
 
-
 // ======================================
 // MANAGE JOBS COMPONENT
 // ======================================
 
 function ManageJobs() {
-
   const navigate = useNavigate();
-
 
   // ======================================
   // STATES
@@ -106,7 +154,6 @@ function ManageJobs() {
 
   const [loadError, setLoadError] = useState("");
 
-
   const [searchTerm, setSearchTerm] = useState("");
 
   const [locationFilter, setLocationFilter] = useState("All");
@@ -115,63 +162,40 @@ function ManageJobs() {
 
   const [statusFilter, setStatusFilter] = useState("All");
 
-
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
   const [editingJobId, setEditingJobId] = useState(null);
 
   const [saving, setSaving] = useState(false);
 
-
   const [editForm, setEditForm] = useState({
-
     title: "",
-
     company: "",
-
     location: "",
-
     type: "",
-
     salary: "",
-
     category: "",
-
     description: "",
-
     requirements: "",
-
     deadline: "",
-
     status: "Active",
-
   });
-
 
   // ======================================
   // REAL-TIME FIRESTORE SUBSCRIPTION
   // ======================================
 
   useEffect(() => {
-
     setLoading(true);
 
-
     const unsubscribe = subscribeToAllJobs(
-
       (fetchedJobs) => {
-
         setJobs(fetchedJobs);
-
         setLoading(false);
-
         setLoadError("");
-
       },
 
-
       (error) => {
-
         console.error(
           "Unable to load jobs:",
           error
@@ -182,28 +206,20 @@ function ManageJobs() {
         );
 
         setLoading(false);
-
       }
-
     );
 
-
     return () => unsubscribe();
-
   }, []);
-
 
   // ======================================
   // EDIT JOB
   // ======================================
 
   const handleEdit = (job) => {
-
     setEditingJobId(job.id);
 
-
     setEditForm({
-
       title: job.title || "",
 
       company: job.company || "",
@@ -226,42 +242,32 @@ function ManageJobs() {
       deadline: job.deadline || "",
 
       status: job.status || "Draft",
-
     });
 
-
     setIsEditModalOpen(true);
-
   };
-
 
   // ======================================
   // HANDLE EDIT INPUTS
   // ======================================
 
   const handleEditChange = (event) => {
-
     const { name, value } = event.target;
-
 
     setEditForm((previous) => ({
       ...previous,
       [name]: value,
     }));
-
   };
-
 
   // ======================================
   // UPDATE JOB
   // ======================================
 
   const handleUpdateJob = async (event) => {
-
     event.preventDefault();
 
     if (saving) return;
-
 
     if (
       !editForm.title.trim() ||
@@ -272,23 +278,16 @@ function ManageJobs() {
       !editForm.category ||
       !editForm.description.trim()
     ) {
-
       alert("Please fill all required fields.");
-
       return;
-
     }
 
-
     try {
-
       setSaving(true);
-
 
       await updateJob(
         editingJobId,
         {
-
           ...editForm,
 
           title: editForm.title.trim(),
@@ -302,21 +301,16 @@ function ManageJobs() {
           requirements: editForm.requirements.trim(),
 
           deadline: editForm.deadline || null,
-
         }
       );
-
 
       setIsEditModalOpen(false);
 
       setEditingJobId(null);
 
-
       alert("Job updated successfully!");
 
-
     } catch (error) {
-
       console.error(
         "Unable to update job:",
         error
@@ -327,38 +321,27 @@ function ManageJobs() {
       );
 
     } finally {
-
       setSaving(false);
-
     }
-
   };
-
 
   // ======================================
   // DELETE JOB
   // ======================================
 
   const handleDelete = async (id) => {
-
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this job?"
     );
 
-
     if (!confirmDelete) return;
 
-
     try {
-
       await deleteJob(id);
-
 
       alert("Job deleted successfully!");
 
-
     } catch (error) {
-
       console.error(
         "Unable to delete job:",
         error
@@ -367,42 +350,29 @@ function ManageJobs() {
       alert(
         "Unable to delete job. Please try again."
       );
-
     }
-
   };
-
 
   // ======================================
   // RESET FILTERS
   // ======================================
 
   const handleResetFilters = () => {
-
     setSearchTerm("");
-
     setLocationFilter("All");
-
     setTypeFilter("All");
-
     setStatusFilter("All");
-
   };
-
 
   // ======================================
   // FILTER JOBS
   // ======================================
 
   const filteredJobs = useMemo(() => {
-
     return jobs.filter((job) => {
-
       const search = searchTerm.trim().toLowerCase();
 
-
       const matchesSearch =
-
         String(job.title || "")
           .toLowerCase()
           .includes(search) ||
@@ -415,26 +385,21 @@ function ManageJobs() {
           .toLowerCase()
           .includes(search);
 
-
       const matchesLocation =
         locationFilter === "All" ||
 
         normalizeDistrict(job.location) ===
           normalizeDistrict(locationFilter);
 
-
       const matchesType =
         typeFilter === "All" ||
         job.type === typeFilter;
 
-
       const displayStatus = getJobDisplayStatus(job);
-
 
       const matchesStatus =
         statusFilter === "All" ||
         displayStatus === statusFilter;
-
 
       return (
         matchesSearch &&
@@ -442,9 +407,7 @@ function ManageJobs() {
         matchesType &&
         matchesStatus
       );
-
     });
-
   }, [
     jobs,
     searchTerm,
@@ -453,36 +416,29 @@ function ManageJobs() {
     statusFilter,
   ]);
 
-
   // ======================================
   // STATISTICS
   // ======================================
 
   const totalJobs = jobs.length;
 
-
   const activeJobs = jobs.filter(
     (job) => getJobDisplayStatus(job) === "Active"
   ).length;
-
 
   const inactiveJobs = jobs.filter(
     (job) => getJobDisplayStatus(job) === "Inactive"
   ).length;
 
-
   const draftJobs = jobs.filter(
     (job) => getJobDisplayStatus(job) === "Draft"
   ).length;
-
 
   const expiredJobs = jobs.filter(
     (job) => getJobDisplayStatus(job) === "Expired"
   ).length;
 
-
   const statistics = [
-
     {
       title: "Total Jobs",
       value: totalJobs,
@@ -507,31 +463,25 @@ function ManageJobs() {
       title: "Expired Jobs",
       value: expiredJobs,
     },
-
   ];
-
 
   // ======================================
   // CLOSE EDIT MODAL
   // ======================================
 
   const closeEditModal = () => {
-
     if (saving) return;
 
     setIsEditModalOpen(false);
 
     setEditingJobId(null);
-
   };
-
 
   // ======================================
   // RENDER
   // ======================================
 
   return (
-
     <motion.div
       className="manage-jobs-page"
       variants={pageAnimation}
@@ -547,15 +497,12 @@ function ManageJobs() {
       >
 
         <div>
-
           <h1>Manage Jobs</h1>
 
           <p>
             View, manage and monitor job listings.
           </p>
-
         </div>
-
 
         <motion.button
           className="create-job-btn"
@@ -570,15 +517,12 @@ function ManageJobs() {
             scale: 0.96,
           }}
         >
-
           <Plus size={18} />
 
           Create Job
-
         </motion.button>
 
       </motion.div>
-
 
       {/* STATISTICS */}
 
@@ -588,7 +532,6 @@ function ManageJobs() {
       >
 
         {statistics.map((stat, index) => (
-
           <motion.div
             className="manage-jobs-stat-card"
             key={stat.title}
@@ -619,7 +562,6 @@ function ManageJobs() {
               {stat.title}
             </h3>
 
-
             <motion.strong
               key={stat.value}
               initial={{
@@ -638,11 +580,9 @@ function ManageJobs() {
             </motion.strong>
 
           </motion.div>
-
         ))}
 
       </motion.div>
-
 
       {/* JOB TABLE CARD */}
 
@@ -654,15 +594,12 @@ function ManageJobs() {
         <div className="manage-jobs-table-header">
 
           <div>
-
             <h2>Job Listings</h2>
 
             <p>
               Manage all posted jobs from here.
             </p>
-
           </div>
-
 
           {/* SEARCH AND FILTERS */}
 
@@ -683,7 +620,6 @@ function ManageJobs() {
 
             </div>
 
-
             <DistrictDropdown
               value={
                 locationFilter === "All"
@@ -698,7 +634,6 @@ function ManageJobs() {
               placeholder="All Districts"
             />
 
-
             <select
               value={typeFilter}
               onChange={(event) =>
@@ -706,22 +641,24 @@ function ManageJobs() {
               }
             >
 
-              <option value="All">All Job Types</option>
+              <option value="All">
+                All Job Types
+              </option>
 
-              <option value="Full-time">Full-time</option>
+              {JOB_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
 
-              <option value="Part-time">Part-time</option>
-
-              <option value="Contract">Contract</option>
-
-              <option value="Internship">Internship</option>
-
-              <option value="Freelance">Freelance</option>
-
-              <option value="Remote">Remote</option>
+              {/* Legacy type support */}
+              {jobs.some((job) => job.type === "Remote") && (
+                <option value="Remote">
+                  Remote (Legacy)
+                </option>
+              )}
 
             </select>
-
 
             <select
               value={statusFilter}
@@ -742,7 +679,6 @@ function ManageJobs() {
 
             </select>
 
-
             <motion.button
               type="button"
               className="reset-filters-btn"
@@ -761,7 +697,6 @@ function ManageJobs() {
 
         </div>
 
-
         {/* JOBS TABLE */}
 
         <div className="manage-jobs-table-wrapper">
@@ -769,7 +704,6 @@ function ManageJobs() {
           <table className="manage-jobs-table">
 
             <thead>
-
               <tr>
                 <th>Job Title</th>
                 <th>Company</th>
@@ -778,9 +712,7 @@ function ManageJobs() {
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
-
             </thead>
-
 
             <tbody>
 
@@ -807,13 +739,10 @@ function ManageJobs() {
                   {filteredJobs.length > 0 ? (
 
                     filteredJobs.map((job, index) => {
-
                       const displayStatus =
                         getJobDisplayStatus(job);
 
-
                       return (
-
                         <motion.tr
                           key={job.id}
                           initial={{
@@ -841,11 +770,9 @@ function ManageJobs() {
                             {job.title || "Untitled Job"}
                           </td>
 
-
                           <td>
                             {job.company || "Not specified"}
                           </td>
-
 
                           <td>
                             {normalizeDistrict(job.location) === "gampaha"
@@ -853,22 +780,17 @@ function ManageJobs() {
                               : job.location || "Not specified"}
                           </td>
 
-
                           <td>
                             {job.type || "Not specified"}
                           </td>
 
-
                           <td>
-
                             <span
                               className={`job-status-badge ${displayStatus.toLowerCase()}`}
                             >
                               {displayStatus}
                             </span>
-
                           </td>
-
 
                           <td>
 
@@ -893,7 +815,6 @@ function ManageJobs() {
                                 <Eye size={17} />
                               </motion.button>
 
-
                               {/* EDIT JOB */}
 
                               <motion.button
@@ -910,7 +831,6 @@ function ManageJobs() {
                               >
                                 <Pencil size={17} />
                               </motion.button>
-
 
                               {/* DELETE JOB */}
 
@@ -934,9 +854,7 @@ function ManageJobs() {
                           </td>
 
                         </motion.tr>
-
                       );
-
                     })
 
                   ) : (
@@ -975,7 +893,6 @@ function ManageJobs() {
 
         </div>
 
-
         {/* RESULTS */}
 
         <motion.div
@@ -997,7 +914,6 @@ function ManageJobs() {
         </motion.div>
 
       </motion.div>
-
 
       {/* ======================================
           EDIT JOB MODAL
@@ -1056,15 +972,12 @@ function ManageJobs() {
               <div className="job-modal-header">
 
                 <div>
-
                   <h2>Edit Job</h2>
 
                   <p>
                     Update job listing details.
                   </p>
-
                 </div>
-
 
                 <motion.button
                   type="button"
@@ -1083,7 +996,6 @@ function ManageJobs() {
                 </motion.button>
 
               </div>
-
 
               {/* EDIT FORM */}
 
@@ -1105,7 +1017,6 @@ function ManageJobs() {
 
                 </div>
 
-
                 {/* COMPANY */}
 
                 <div className="edit-job-field">
@@ -1122,7 +1033,6 @@ function ManageJobs() {
 
                 </div>
 
-
                 {/* LOCATION */}
 
                 <div className="edit-job-field">
@@ -1138,7 +1048,6 @@ function ManageJobs() {
                   />
 
                 </div>
-
 
                 {/* JOB TYPE */}
 
@@ -1157,34 +1066,22 @@ function ManageJobs() {
                       Select Job Type
                     </option>
 
-                    <option value="Full-time">
-                      Full-time
-                    </option>
+                    {JOB_TYPES.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
 
-                    <option value="Part-time">
-                      Part-time
-                    </option>
-
-                    <option value="Contract">
-                      Contract
-                    </option>
-
-                    <option value="Internship">
-                      Internship
-                    </option>
-
-                    <option value="Freelance">
-                      Freelance
-                    </option>
-
-                    <option value="Remote">
-                      Remote
-                    </option>
+                    {/* Keep existing Remote jobs editable */}
+                    {editForm.type === "Remote" && (
+                      <option value="Remote">
+                        Remote (Legacy)
+                      </option>
+                    )}
 
                   </select>
 
                 </div>
-
 
                 {/* SALARY */}
 
@@ -1201,7 +1098,6 @@ function ManageJobs() {
                   />
 
                 </div>
-
 
                 {/* CATEGORY */}
 
@@ -1220,38 +1116,26 @@ function ManageJobs() {
                       Select Category
                     </option>
 
-                    <option value="IT & Software">
-                      IT & Software
-                    </option>
+                    {JOB_CATEGORIES.map((category) => (
+                      <option
+                        key={category}
+                        value={category}
+                      >
+                        {category}
+                      </option>
+                    ))}
 
-                    <option value="Finance">
-                      Finance
-                    </option>
-
-                    <option value="Marketing">
-                      Marketing
-                    </option>
-
-                    <option value="Sales">
-                      Sales
-                    </option>
-
-                    <option value="Design">
-                      Design
-                    </option>
-
-                    <option value="Customer Service">
-                      Customer Service
-                    </option>
-
-                    <option value="Other">
-                      Other
-                    </option>
+                    {/* Preserve old category values */}
+                    {editForm.category &&
+                      !JOB_CATEGORIES.includes(editForm.category) && (
+                        <option value={editForm.category}>
+                          {editForm.category} (Existing)
+                        </option>
+                      )}
 
                   </select>
 
                 </div>
-
 
                 {/* APPLICATION DEADLINE */}
 
@@ -1267,7 +1151,6 @@ function ManageJobs() {
                   />
 
                 </div>
-
 
                 {/* STATUS */}
 
@@ -1297,7 +1180,6 @@ function ManageJobs() {
 
                 </div>
 
-
                 {/* DESCRIPTION */}
 
                 <div className="edit-job-field">
@@ -1314,7 +1196,6 @@ function ManageJobs() {
 
                 </div>
 
-
                 {/* REQUIREMENTS */}
 
                 <div className="edit-job-field">
@@ -1329,7 +1210,6 @@ function ManageJobs() {
                   />
 
                 </div>
-
 
                 {/* MODAL ACTIONS */}
 
@@ -1349,7 +1229,6 @@ function ManageJobs() {
                   >
                     Cancel
                   </motion.button>
-
 
                   <motion.button
                     type="submit"
