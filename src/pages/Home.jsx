@@ -191,7 +191,7 @@ function Home() {
 
             <p className="hero-description">
               Connect with skilled professionals or discover great job
-              opportunities — all in one place. JobMate makes finding
+              opportunities — all in one place. PattaJobs makes finding
               opportunities and connecting with people easier.
             </p>
 
@@ -253,7 +253,7 @@ function Home() {
             <h2>Everything You Need in One Place</h2>
             <p>
               Whether you are looking for a job or searching for skilled
-              professionals, JobMate makes the connection easier.
+              professionals, PattaJobs makes the connection easier.
             </p>
           </div>
 
@@ -387,7 +387,10 @@ function Home() {
 
           <div className="section-heading">
             <span className="section-tag">SIMPLE PROCESS</span>
-            <h2>How JobMate Works</h2>
+            <h2>How { "    " }
+              <span className="logo-text" style={{ fontSize: 'inherit', fontWeight: 'inherit' }}>
+                Patta<span className="logo-accent" style={{ fontSize: 'inherit', color: '#10b981'}}>Jobs</span>
+              {"    "}</span>Works</h2>
             <p>
               Finding opportunities and skilled professionals has never
               been easier.
