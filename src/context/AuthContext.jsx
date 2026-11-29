@@ -526,6 +526,10 @@ export function AuthProvider({ children }) {
             clearAuthState();
             return;
           }
+          if (user.isAnonymous) {
+            clearAuthState();
+            return;
+          }
 
           const account = await getAccountDetails(user);
 

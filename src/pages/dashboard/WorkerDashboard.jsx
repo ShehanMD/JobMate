@@ -1,6 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
-
+import { useNavigate } from "react-router-dom";
 import {
   subscribeToWorkerAds,
   createWorkerAd,
@@ -28,6 +28,7 @@ import {
   Check,
   User,
   Phone,
+  Globe,
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -64,6 +65,125 @@ const INITIAL_FORM_DATA = {
   district: "",
   rate: "",
   description: "",
+};
+
+const TEXT = {
+  en: {
+    welcome: "Welcome back,",
+    verified: "Verified Skilled Worker",
+    pendingVerify: "Verification Pending",
+    postAd: "Post Service Ad",
+    langBtn: "සිංහල",
+    adLimitLabel: "Active Ad Limit",
+    adLimitVal: "1 Ad / Week",
+    adLimitSub: "Maximum 1 service advertisement per week",
+    viewsLabel: "Total Views",
+    viewsUnit: "Views",
+    viewsSub: "People who viewed your advertisement",
+    expiryLabel: "Ad Expiry",
+    expirySub: "Service ads are valid for 7 days after approval",
+    loading: "Loading...",
+    noActiveAd: "No Active Ad",
+    waitingApproval: "Waiting for Approval",
+    rejected: "Rejected",
+    expired: "Expired",
+    daysLeft: "Days Left",
+    dayLeft: "Day Left",
+    myAdTitle: "My Service Advertisement",
+    myAdSub: "(1 Ad Limit • Valid for 7 Days)",
+    waitAdminBadge: "Wait for Admin Approval",
+    publishedBadge: "Published",
+    expiredBadge: "Ad Expired (7 Days Completed)",
+    rejectedBadge: "Rejected by Admin",
+    liveMsgStart: "Your advertisement is live! It will automatically expire in",
+    liveMsgDays: "days",
+    expiredMsg: "Your advertisement has expired. You can submit a new advertisement.",
+    pendingMsg: "Once approved, this ad will be live for 7 days.",
+    postAgain: "Post Again",
+    editAd: "Edit Advertisement",
+    deleteAd: "Delete Ad",
+    deleting: "Deleting...",
+    noAdTitle: "No Service Advertisement Yet",
+    noAdDesc: "Post your service advertisement to reach customers. You can publish 1 ad per week, valid for 7 days after admin approval.",
+    noticeLabel: "Notice:",
+    noticeText: "If admin rejects your ad, it will show as 'Rejected'. You can modify and re-submit. Only 1 ad can be published per week.",
+    modalUpdate: "Update Service Advertisement",
+    modalPost: "Post Service Ad",
+    modalSub: "Your ad will be reviewed by an admin before going live for 7 days.",
+    workerNameLabel: "Worker Name (From Profile)",
+    phoneLabel: "Phone Number (From Profile)",
+    serviceTitleLabel: "Service Title",
+    mainSkillLabel: "Main Skill",
+    selectSkill: "Select Skill",
+    districtLabel: "District",
+    selectDistrict: "Select District",
+    rateLabel: "Expected Rate / Price",
+    descLabel: "Service Description",
+    cancel: "Cancel",
+    submit: "Submit for Approval",
+    submitting: "Submitting...",
+    titlePlaceholder: "e.g., Professional House Wiring & Electrical Repair",
+    ratePlaceholder: "e.g., Rs. 3,500 / day",
+    descPlaceholder: "Briefly describe your service, experience, and availability...",
+  },
+  si: {
+    welcome: "ආයුබෝවන්,",
+    verified: "තහවුරු කළ ගිණුමකි",
+    pendingVerify: "තහවුරු කිරීම අපේක්ෂිතයි",
+    postAd: "දැන්වීමක් පළ කරන්න",
+    langBtn: "English",
+    adLimitLabel: "දැන්වීම් සීමාව",
+    adLimitVal: "සතියට දැන්වීම් 1",
+    adLimitSub: "සතියකට උපරිම සේවා දැන්වීම් 1ක් පමණි",
+    viewsLabel: "මුළු නැරඹුම්",
+    viewsUnit: "නැරඹුම්",
+    viewsSub: "ඔබගේ දැන්වීම බැලූ පිරිස",
+    expiryLabel: "කල් ඉකුත් වීම",
+    expirySub: "අනුමැතියෙන් පසු දින 7ක් දැන්වීම වලංගු වේ",
+    loading: "පූරණය වෙමින්...",
+    noActiveAd: "දැන්වීම් නොමැත",
+    waitingApproval: "අනුමැතිය අපේක්ෂිතයි",
+    rejected: "ප්‍රතික්ෂේප විය",
+    expired: "කල් ඉකුත් විය",
+    daysLeft: "දින ඉතිරියි",
+    dayLeft: "දිනයක් ඉතිරියි",
+    myAdTitle: "මගේ සේවා දැන්වීම",
+    myAdSub: "(දැන්වීම් 1 සීමාව • දින 7ක් වලංගුයි)",
+    waitAdminBadge: "Admin අනුමැතිය අපේක්ෂිතයි",
+    publishedBadge: "ප්‍රසිද්ධ කර ඇත",
+    expiredBadge: "දැන්වීම කල් ඉකුත් විය (දින 7 සම්පූර්ණයි)",
+    rejectedBadge: "Admin විසින් ප්‍රතික්ෂේප කරන ලදී",
+    liveMsgStart: "ඔබගේ දැන්වීම දැන් ප්‍රසිද්ධයි! එය ස්වයංක්‍රීයව කල් ඉකුත් වීමට තව",
+    liveMsgDays: "දිනක් ඇත",
+    expiredMsg: "ඔබගේ දැන්වීම කල් ඉකුත් වී ඇත. ඔබට නව දැන්වීමක් පළ කළ හැක.",
+    pendingMsg: "අනුමත වූ පසු මෙම දැන්වීම දින 7ක් ප්‍රසිද්ධව පවතී.",
+    postAgain: "නැවත පළ කරන්න",
+    editAd: "දැන්වීම සංස්කරණය",
+    deleteAd: "දැන්වීම මකන්න",
+    deleting: "මකමින් පවතී...",
+    noAdTitle: "තවම සේවා දැන්වීමක් නොමැත",
+    noAdDesc: "පාරිභෝගිකයින් වෙත ළඟා වීමට ඔබගේ සේවා දැන්වීම පළ කරන්න. සතියකට 1 දැන්වීමක් දින 7ක් සඳහා පළ කළ හැක.",
+    noticeLabel: "සැලකිය යුතුයි:",
+    noticeText: "Admin ඔබගේ දැන්වීම ප්‍රතික්ෂේප කළහොත් එය 'ප්‍රතික්ෂේප විය' ලෙස පෙන්වයි. ඔබට එය වෙනස් කර නැවත යොමු කළ හැක.",
+    modalUpdate: "සේවා දැන්වීම යාවත්කාලීන කරන්න",
+    modalPost: "නව සේවා දැන්වීමක් පළ කරන්න",
+    modalSub: "දින 7ක් ප්‍රසිද්ධ කිරීමට පෙර ඔබගේ දැන්වීම Admin පරීක්ෂා කරනු ඇත.",
+    workerNameLabel: "ශිල්පියාගේ නම (ගිණුමෙන්)",
+    phoneLabel: "දුරකථන අංකය (ගිණුමෙන්)",
+    serviceTitleLabel: "සේවාවේ මාතෘකාව",
+    mainSkillLabel: "ප්‍රධාන හැකියාව",
+    selectSkill: "හැකියාව තෝරන්න",
+    districtLabel: "දිස්ත්‍රික්කය",
+    selectDistrict: "දිස්ත්‍රික්කය තෝරන්න",
+    rateLabel: "අපේක්ෂිත ගාස්තුව / මිල",
+    descLabel: "සේවාව පිළිබඳ විස්තරය",
+    cancel: "අවලංගු කරන්න",
+    submit: "අනුමැතිය සඳහා යොමු කරන්න",
+    submitting: "යොමු කරමින්...",
+    titlePlaceholder: "උදා: සියලුම මේසන් වැඩ / ටයිල් වැඩ ",
+    ratePlaceholder: "උදා: රු. 3,500 / දිනකට",
+    descPlaceholder: "ඔබගේ සේවාව, පළපුරුද්ද, ඔබ වැඩ කරන ප්‍රදේශය සහ වෙනත් තොරතුරු කෙටියෙන් සඳහන් කරන්න...",
+  },
 };
 
 // ==========================================
@@ -140,6 +260,18 @@ const calculateRemainingDays = (approvedAt, expiresAt) => {
 
 function WorkerDashboard() {
   const auth = useAuth();
+  const navigate = useNavigate();
+  const [lang, setLang] = useState(
+    () => localStorage.getItem("worker_lang") || "en"
+  );
+
+  const t = TEXT[lang];
+
+  const toggleLanguage = () => {
+    const nextLang = lang === "en" ? "si" : "en";
+    setLang(nextLang);
+    localStorage.setItem("worker_lang", nextLang);
+  };
 
   // Firebase authenticated user
   const firebaseUser = auth?.currentUser || null;
@@ -178,10 +310,19 @@ function WorkerDashboard() {
     userData.location ||
     "Sri Lanka";
 
-  const isVerified =
-    String(userData.verificationStatus || "").toLowerCase() === "verified"
+const isVerified =
+    String(userData.verificationStatus || "").toLowerCase() === "verified" ||
     userData.isVerified === true;
 
+  const isProfileIncomplete =
+    !workerName ||
+    workerName === "Worker" ||
+    !workerPhone ||
+    workerPhone === "Not provided" ||
+    !workerSkill ||
+    workerSkill === "Skilled Worker" ||
+    !workerDistrict ||
+    workerDistrict === "Sri Lanka";
   // ==========================================
   // COMPONENT STATES
   // ==========================================
@@ -427,10 +568,9 @@ function WorkerDashboard() {
       ====================================== */}
 
       <section className="wd-hero">
-        <div className="wd-hero-inner">
-
+<div className="wd-hero-inner">
           <div className="wd-hero-text">
-            <h1>Welcome back, {workerName}!</h1>
+            <h1>{t.welcome} {workerName}!</h1>
 
             <p className="wd-hero-subtitle">
               {workerSkill} &bull; {workerDistrict}, Sri Lanka
@@ -442,30 +582,30 @@ function WorkerDashboard() {
               }`}
             >
               <ShieldCheck size={15} />
-
-              {isVerified
-                ? "Verified Skilled Worker"
-                : "Verification Pending"}
+              {isVerified ? t.verified : t.pendingVerify}
             </span>
           </div>
 
           <div className="wd-hero-actions">
             <button
               type="button"
+              className="wd-lang-btn"
+              onClick={toggleLanguage}
+            >
+              <Globe size={17} />
+              <span>{t.langBtn}</span>
+            </button>
+
+            <button
+              type="button"
               className="wd-post-btn"
               onClick={() => openPostModal(false)}
               disabled={!canPostNew || isLoadingAds}
-              title={
-                !canPostNew
-                  ? "You already have an active or pending advertisement"
-                  : "Post your weekly service advertisement"
-              }
             >
               <Plus size={18} />
-              <span>Post Service Ad</span>
+              <span>{t.postAd}</span>
             </button>
           </div>
-
         </div>
       </section>
 
@@ -499,15 +639,15 @@ function WorkerDashboard() {
 
             <div className="wd-stat-info">
               <span className="wd-stat-label">
-                Active Ad Limit
+                {t.adLimitLabel}
               </span>
 
               <strong className="wd-stat-value">
-                1 Ad / Week
+                {t.adLimitVal}
               </strong>
 
               <span className="wd-stat-sub">
-                Maximum 1 service advertisement per week
+                {t.adLimitSub}
               </span>
             </div>
           </div>
@@ -521,15 +661,15 @@ function WorkerDashboard() {
 
             <div className="wd-stat-info">
               <span className="wd-stat-label">
-                Total Views
+                {t.viewsLabel}
               </span>
 
               <strong className="wd-stat-value">
-                {ad?.views || 0} Views
+                {ad?.views || 0} {t.viewsUnit}
               </strong>
 
               <span className="wd-stat-sub">
-                People who viewed your advertisement
+                {t.viewsSub}
               </span>
             </div>
           </div>
@@ -543,7 +683,7 @@ function WorkerDashboard() {
 
             <div className="wd-stat-info">
               <span className="wd-stat-label">
-                Ad Expiry
+                {t.expiryLabel}
               </span>
 
               <strong className="wd-stat-value">
@@ -565,12 +705,31 @@ function WorkerDashboard() {
               </strong>
 
               <span className="wd-stat-sub">
-                Service ads are valid for 7 days after approval
+                {t.expirySub}
               </span>
             </div>
           </div>
 
         </section>
+
+{/* Profile Incomplete Warning Banner */}
+        {isProfileIncomplete && (
+          <div className="wd-profile-alert">
+            <div className="wd-profile-alert-left">
+              <AlertTriangle size={20} className="wd-profile-alert-icon" />
+              <span>
+                දැන්වීම් පළ කිරීමට පෙර ඔබගේ ගිණුම් තොරතුරු සම්පූර්ණ කරන්න.
+              </span>
+            </div>
+            <button
+              type="button"
+              className="wd-profile-alert-btn"
+              onClick={() => navigate("/profile")}
+            >
+              ගිණුම සම්පූර්ණ කරන්න &rarr;
+            </button>
+          </div>
+        )}
 
         {/* ======================================
             MAIN TWO COLUMN CONTENT
@@ -583,8 +742,8 @@ function WorkerDashboard() {
           <div className="wd-left-col">
 
             <div className="wd-section-header">
-              <h2>My Service Advertisement</h2>
-              <span>(1 Ad Limit &bull; Valid for 7 Days)</span>
+              <h2>{t.myAdTitle}</h2>
+              <span>{t.myAdSub}</span>
             </div>
 
             {/* Loading */}
@@ -796,7 +955,7 @@ function WorkerDashboard() {
                           disabled={isLoadingAds}
                         >
                           <Pencil size={15} />
-                          <span>Edit Advertisement</span>
+                          <span>{t.editAd}</span>
                         </button>
 
                       )}
@@ -877,13 +1036,27 @@ function WorkerDashboard() {
 
             {/* Advertisement Space */}
 
-            <div className="wd-adsense-card">
-
-              <div className="wd-adsense-placeholder">
-                <strong>Advertisement Space</strong>
-                <span>Sponsored / Google AdSense</span>
-              </div>
-
+{/* Sinhala Ad Guidelines & Rules */}
+            <div className="wd-guidelines-card">
+              <h3>දැන්වීම් පළ කිරීමේ කොන්දේසි</h3>
+              <ul className="wd-guidelines-list">
+                <li>
+                  <Check size={16} className="wd-check-icon" />
+                  <span>සතියකට පළ කළ හැක්කේ එක් දැන්වීමක් පමණි</span>
+                </li>
+                <li>
+                  <Check size={16} className="wd-check-icon" />
+                  <span>දැන්වීම් දින 7කට පසු ස්වයංක්‍රීයව කල් ඉකුත් වේ</span>
+                </li>
+                <li>
+                  <Check size={16} className="wd-check-icon" />
+                  <span>ප්‍රසිද්ධ කිරීමට පෙර Admin අනුමැතිය ලබාගත යුතුය</span>
+                </li>
+                <li>
+                  <Check size={16} className="wd-check-icon" />
+                  <span>දුරකථන අංකය සහ දිස්ත්‍රික්කය නිවැරදි බව තහවුරු කරන්න</span>
+                </li>
+              </ul>
             </div>
 
             {/* Guidelines */}
@@ -928,36 +1101,16 @@ function WorkerDashboard() {
       ====================================== */}
 
       {isModalOpen && (
-
         <div
           className="wd-modal-overlay"
           onClick={() => !isSaving && setIsModalOpen(false)}
         >
-
-          <div
-            className="wd-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-
-            {/* Modal Header */}
-
+          <div className="wd-modal" onClick={(e) => e.stopPropagation()}>
             <div className="wd-modal-header">
-
               <div>
-
-                <h2>
-                  {ad
-                    ? "Update Service Advertisement"
-                    : "Post Service Ad"}
-                </h2>
-
-                <p>
-                  Your ad will be reviewed by an admin before
-                  going live for 7 days.
-                </p>
-
+                <h2>{ad ? t.modalUpdate : t.modalPost}</h2>
+                <p>{t.modalSub}</p>
               </div>
-
               <button
                 type="button"
                 className="wd-modal-close"
@@ -966,75 +1119,47 @@ function WorkerDashboard() {
               >
                 <X size={20} />
               </button>
-
             </div>
 
-            {/* Modal Form */}
-
-            <form
-              className="wd-modal-form"
-              onSubmit={handleSubmitAd}
-            >
-
-              {/* Worker Profile Information */}
-
+            <form className="wd-modal-form" onSubmit={handleSubmitAd}>
               <div className="wd-form-row">
-
                 <div className="wd-form-group">
-
-                  <label>Worker Name (From Profile)</label>
-
+                  <label>{t.workerNameLabel}</label>
                   <input
                     type="text"
                     value={workerName}
                     disabled
                     className="wd-input-disabled"
                   />
-
                 </div>
-
                 <div className="wd-form-group">
-
-                  <label>Phone Number (From Profile)</label>
-
+                  <label>{t.phoneLabel}</label>
                   <input
                     type="text"
                     value={workerPhone}
                     disabled
                     className="wd-input-disabled"
                   />
-
                 </div>
-
               </div>
 
-              {/* Service Title */}
-
               <div className="wd-form-group">
-
-                <label>Service Title</label>
-
+                <label>{t.serviceTitleLabel}</label>
                 <input
                   type="text"
                   name="title"
                   value={formData.title}
                   onChange={handleChange}
-                  placeholder="e.g., Professional House Wiring & Electrical Repair"
+                  placeholder={t.titlePlaceholder}
                   maxLength={100}
                   required
                   disabled={isSaving}
                 />
-
               </div>
 
-              {/* Skill and District */}
-
               <div className="wd-form-row">
-
                 <div className="wd-form-group">
-
-                  <label>Main Skill</label>
-
+                  <label>{t.mainSkillLabel}</label>
                   <select
                     name="skill"
                     value={formData.skill}
@@ -1042,23 +1167,17 @@ function WorkerDashboard() {
                     required
                     disabled={isSaving}
                   >
-
-                    <option value="">Select Skill</option>
-
+                    <option value="">{t.selectSkill}</option>
                     {WORKER_SKILLS.map((skill) => (
                       <option key={skill} value={skill}>
                         {skill}
                       </option>
                     ))}
-
                   </select>
-
                 </div>
 
                 <div className="wd-form-group">
-
-                  <label>District</label>
-
+                  <label>{t.districtLabel}</label>
                   <select
                     name="district"
                     value={formData.district}
@@ -1066,88 +1185,63 @@ function WorkerDashboard() {
                     required
                     disabled={isSaving}
                   >
-
-                    <option value="">Select District</option>
-
+                    <option value="">{t.selectDistrict}</option>
                     {SRI_LANKA_DISTRICTS.map((district) => (
                       <option key={district} value={district}>
                         {district}
                       </option>
                     ))}
-
                   </select>
-
                 </div>
-
               </div>
 
-              {/* Expected Rate */}
-
               <div className="wd-form-group">
-
-                <label>Expected Rate / Price</label>
-
+                <label>{t.rateLabel}</label>
                 <input
                   type="text"
                   name="rate"
                   value={formData.rate}
                   onChange={handleChange}
-                  placeholder="e.g., Rs. 3,500 / day"
+                  placeholder={t.ratePlaceholder}
                   maxLength={60}
                   required
                   disabled={isSaving}
                 />
-
               </div>
 
-              {/* Description */}
-
               <div className="wd-form-group">
-
-                <label>Service Description</label>
-
+                <label>{t.descLabel}</label>
                 <textarea
                   name="description"
                   rows="3"
                   value={formData.description}
                   onChange={handleChange}
-                  placeholder="Briefly describe your service, experience, and availability..."
+                  placeholder={t.descPlaceholder}
                   maxLength={1000}
                   disabled={isSaving}
                 />
-
               </div>
 
-              {/* Modal Footer */}
-
               <div className="wd-modal-footer">
-
                 <button
                   type="button"
                   className="wd-btn-cancel"
                   onClick={() => setIsModalOpen(false)}
                   disabled={isSaving}
                 >
-                  Cancel
+                  {t.cancel}
                 </button>
-
                 <button
                   type="submit"
                   className="wd-btn-submit"
                   disabled={isSaving}
                 >
-                  {isSaving
-                    ? "Submitting..."
-                    : "Submit for Approval"}
+                  {isSaving ? t.submitting : t.submit}
                 </button>
-
               </div>
-
             </form>
-
           </div>
         </div>
-
       )}
 
     </div>

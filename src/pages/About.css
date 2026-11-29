@@ -1,0 +1,395 @@
+
+.about-page {
+  width: 100%;
+  color: #1f2937;
+  background: #ffffff;
+  overflow: hidden;
+  font-family: inherit;
+}
+
+/* Hero Section */
+
+.about-hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 50px;
+  padding: 90px 8%;
+  background: linear-gradient(135deg, #f0fdf4, #ffffff);
+}
+
+.about-hero-content {
+  max-width: 650px;
+}
+
+.about-tag,
+.about-section-heading span {
+  display: inline-block;
+  color: #16a34a;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin-bottom: 15px;
+}
+
+.about-hero h1 {
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.15;
+  font-weight: 800;
+  color: #172b22;
+  margin: 0 0 22px;
+}
+
+.about-hero h1 span {
+  display: block;
+  color: #16a34a;
+}
+
+.about-hero-content > p {
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1.9;
+  margin-bottom: 30px;
+}
+
+.about-primary-btn,
+.about-cta a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #16a34a;
+  color: white;
+  padding: 14px 24px;
+  border-radius: 9px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+
+.about-primary-btn:hover,
+.about-cta a:hover {
+  background: #15803d;
+  transform: translateY(-3px);
+}
+
+/* Hero Visual */
+
+.about-hero-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.about-illustration-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 45px 30px;
+  border-radius: 24px;
+  background: white;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(22, 163, 74, 0.12);
+  border: 1px solid #dcfce7;
+}
+
+.about-illustration-icon {
+  width: 125px;
+  height: 125px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 25px;
+  border-radius: 30px;
+  color: #16a34a;
+  background: #dcfce7;
+}
+
+.about-illustration-card h3 {
+  color: #172b22;
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+
+.about-illustration-card > p {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+.about-visual-bottom {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.about-visual-bottom span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 13px;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Common Section Heading */
+
+.about-section-heading {
+  text-align: center;
+  max-width: 650px;
+  margin: 0 auto 45px;
+}
+
+.about-section-heading h2 {
+  color: #172b22;
+  font-size: clamp(27px, 4vw, 38px);
+  font-weight: 800;
+  margin: 0 0 13px;
+}
+
+.about-section-heading p {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+/* Introduction */
+
+.about-intro {
+  padding: 85px 10%;
+}
+
+.about-intro-content {
+  max-width: 850px;
+  margin: auto;
+  text-align: center;
+}
+
+.about-intro-content p {
+  color: #64748b;
+  font-size: 16px;
+  line-height: 2;
+  margin-bottom: 18px;
+}
+
+/* Mission and Vision */
+
+.about-purpose {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+  padding: 20px 8% 85px;
+}
+
+.about-purpose-card {
+  padding: 35px;
+  border-radius: 16px;
+  background: #f0fdf4;
+  border: 1px solid #dcfce7;
+  transition: 0.3s ease;
+}
+
+.about-purpose-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(22, 163, 74, 0.08);
+}
+
+.about-purpose-icon,
+.about-audience-icon {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #16a34a;
+  background: #dcfce7;
+  border-radius: 14px;
+  margin-bottom: 22px;
+}
+
+.about-purpose-card h3,
+.about-audience-card h3 {
+  color: #172b22;
+  font-size: 22px;
+  margin-bottom: 13px;
+}
+
+.about-purpose-card p,
+.about-audience-card p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* Audience Section */
+
+.about-audience {
+  padding: 85px 8%;
+  background: #f8fafc;
+}
+
+.about-audience-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.about-audience-card {
+  padding: 32px 25px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  transition: 0.3s ease;
+}
+
+.about-audience-card:hover {
+  transform: translateY(-6px);
+  border-color: #86efac;
+  box-shadow: 0 15px 35px rgba(22, 163, 74, 0.08);
+}
+
+/* Why Choose Us */
+
+.about-why {
+  padding: 85px 8%;
+}
+
+.about-why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+.about-why-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.about-why-item > svg {
+  flex-shrink: 0;
+  color: #16a34a;
+}
+
+.about-why-item h3 {
+  color: #172b22;
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+
+.about-why-item p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+/* CTA */
+
+.about-cta {
+  margin: 20px 8% 80px;
+  padding: 55px 25px;
+  border-radius: 20px;
+  text-align: center;
+  background: linear-gradient(135deg, #15803d, #16a34a);
+  color: white;
+}
+
+.about-cta h2 {
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+.about-cta p {
+  color: #dcfce7;
+  font-size: 15px;
+  margin-bottom: 25px;
+}
+
+.about-cta a {
+  background: white;
+  color: #15803d;
+}
+
+.about-cta a:hover {
+  background: #f0fdf4;
+  color: #166534;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .about-hero {
+    grid-template-columns: 1fr;
+    text-align: center;
+    padding: 70px 6%;
+  }
+
+  .about-hero-content {
+    margin: auto;
+  }
+
+  .about-purpose {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .about-audience-grid,
+  .about-why-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .about-hero {
+    padding: 55px 6%;
+    gap: 40px;
+  }
+
+  .about-hero h1 {
+    font-size: 36px;
+  }
+
+  .about-hero-content > p {
+    font-size: 14px;
+  }
+
+  .about-illustration-card {
+    padding: 35px 20px;
+  }
+
+  .about-intro,
+  .about-audience,
+  .about-why {
+    padding: 60px 6%;
+  }
+
+  .about-purpose {
+    grid-template-columns: 1fr;
+    padding: 10px 6% 60px;
+  }
+
+  .about-audience-grid,
+  .about-why-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .about-purpose-card,
+  .about-audience-card {
+    padding: 25px 22px;
+  }
+
+  .about-cta {
+    margin: 10px 6% 60px;
+    padding: 40px 20px;
+  }
+
+  .about-cta h2 {
+    font-size: 27px;
+  }
+}
