@@ -10,6 +10,63 @@ import {
   getTodayColomboDate,
 } from "../../services/jobService";
 
+// ========================================
+// JOB CATEGORIES
+// Must match JobsPage.jsx exactly
+// ========================================
+
+const JOB_CATEGORIES = [
+  "Accounting, Finance & Insurance",
+  "Administrative & Office",
+  "Agriculture, Fisheries & Environment",
+  "Apparel, Fashion & Design",
+  "Architecture, Construction & Real Estate",
+  "Arts & Recreation",
+  "Aviation & Marine",
+  "Consumer Services & Retail Trade",
+  "Defense & Security",
+  "Diversified",
+  "Education & Training",
+  "Energy & Utilities",
+  "Engineering",
+  "Facilities Maintenance & Support Services",
+  "Food, Hospitality & Tourism",
+  "Government & Public Administration",
+  "Healthcare & Personal Care",
+  "Human Resources",
+  "Imports and Exports",
+  "Industrial, Manufacturing & Production",
+  "Information Technology and Services",
+  "KPO/BPO",
+  "Legal",
+  "Logistics and Supply Chain",
+  "Management Consulting",
+  "Marketing, Sales & Advertising",
+  "Media, Entertainment & Communications",
+  "Other",
+  "Scientific (R&D) & Technical Services",
+  "Social service & Non-Profit/NGOs",
+  "Sports & Fitness",
+  "Telecommunications",
+];
+
+// ========================================
+// JOB TYPES
+// Must match JobsPage.jsx and Navbar.jsx
+// ========================================
+
+const JOB_TYPES = [
+  "Full-time",
+  "Part-time",
+  "Internship",
+  "Contract",
+  "Freelance",
+];
+
+// ========================================
+// CREATE JOB
+// ========================================
+
 function CreateJob() {
   const navigate = useNavigate();
 
@@ -28,6 +85,10 @@ function CreateJob() {
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // ========================================
+  // HANDLE INPUT CHANGE
+  // ========================================
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -39,9 +100,14 @@ function CreateJob() {
     setMessage("");
   };
 
+  // ========================================
+  // SAVE JOB
+  // ========================================
+
   const handleSaveJob = async (status) => {
     if (saving) return;
 
+    // Required field validation for publishing.
     if (status === "Active") {
       if (
         !formData.title.trim() ||
@@ -59,6 +125,7 @@ function CreateJob() {
       }
     }
 
+    // Validate application deadline.
     if (
       formData.deadline &&
       formData.deadline < getTodayColomboDate()
@@ -80,38 +147,55 @@ function CreateJob() {
       );
 
       navigate("/admin/jobs");
+
     } catch (error) {
       console.error("Unable to save job:", error);
+
       setMessage(
         "Unable to save the job. Please try again."
       );
+
     } finally {
       setSaving(false);
     }
   };
 
+  // ========================================
+  // CANCEL
+  // ========================================
+
   const handleCancel = () => {
     navigate("/admin/jobs");
   };
 
+  // ========================================
+  // RENDER
+  // ========================================
+
   return (
     <div className="create-job-page">
+
       <div className="create-job-header">
         <h1>Create New Job</h1>
         <p>Add a new job vacancy to PattaJobs.</p>
       </div>
 
       <div className="create-job-card">
+
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSaveJob("Active");
           }}
         >
+
           <div className="create-job-grid">
+
+            {/* JOB TITLE */}
 
             <div className="create-job-field">
               <label>Job Title *</label>
+
               <input
                 type="text"
                 name="title"
@@ -121,8 +205,11 @@ function CreateJob() {
               />
             </div>
 
+            {/* COMPANY NAME */}
+
             <div className="create-job-field">
               <label>Company Name *</label>
+
               <input
                 type="text"
                 name="company"
@@ -132,8 +219,11 @@ function CreateJob() {
               />
             </div>
 
+            {/* LOCATION */}
+
             <div className="create-job-field">
               <label>Location *</label>
+
               <DistrictDropdown
                 name="location"
                 value={formData.location}
@@ -143,24 +233,35 @@ function CreateJob() {
               />
             </div>
 
+            {/* JOB TYPE */}
+
             <div className="create-job-field">
               <label>Job Type *</label>
+
               <select
                 name="type"
                 value={formData.type}
                 onChange={handleChange}
               >
-                <option value="">Select job type</option>
-                <option value="Full-time">Full-time</option>
-                <option value="Part-time">Part-time</option>
-                <option value="Internship">Internship</option>
-                <option value="Contract">Contract</option>
-                <option value="Freelance">Freelance</option>
+
+                <option value="">
+                  Select job type
+                </option>
+
+                {JOB_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+
               </select>
             </div>
 
+            {/* SALARY */}
+
             <div className="create-job-field">
               <label>Salary *</label>
+
               <input
                 type="text"
                 name="salary"
@@ -170,26 +271,38 @@ function CreateJob() {
               />
             </div>
 
+            {/* JOB CATEGORY */}
+
             <div className="create-job-field">
               <label>Category *</label>
+
               <select
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
               >
-                <option value="">Select category</option>
-                <option value="IT & Software">IT & Software</option>
-                <option value="Finance">Finance</option>
-                <option value="Marketing">Marketing</option>
-                <option value="Sales">Sales</option>
-                <option value="Design">Design</option>
-                <option value="Customer Service">Customer Service</option>
-                <option value="Other">Other</option>
+
+                <option value="">
+                  Select category
+                </option>
+
+                {JOB_CATEGORIES.map((category) => (
+                  <option
+                    key={category}
+                    value={category}
+                  >
+                    {category}
+                  </option>
+                ))}
+
               </select>
             </div>
 
+            {/* JOB DESCRIPTION */}
+
             <div className="create-job-field full-width">
               <label>Job Description *</label>
+
               <textarea
                 rows="5"
                 name="description"
@@ -199,8 +312,11 @@ function CreateJob() {
               />
             </div>
 
+            {/* REQUIREMENTS */}
+
             <div className="create-job-field full-width">
               <label>Requirements</label>
+
               <textarea
                 rows="5"
                 name="requirements"
@@ -210,8 +326,11 @@ function CreateJob() {
               />
             </div>
 
+            {/* APPLICATION DEADLINE */}
+
             <div className="create-job-field">
               <label>Application Deadline</label>
+
               <input
                 type="date"
                 name="deadline"
@@ -223,11 +342,18 @@ function CreateJob() {
 
           </div>
 
+          {/* ERROR MESSAGE */}
+
           {message && (
-            <p className="create-job-error">{message}</p>
+            <p className="create-job-error">
+              {message}
+            </p>
           )}
 
+          {/* ACTION BUTTONS */}
+
           <div className="create-job-actions">
+
             <button
               type="button"
               className="create-job-cancel"
@@ -253,9 +379,13 @@ function CreateJob() {
             >
               {saving ? "Publishing..." : "Publish Job"}
             </button>
+
           </div>
+
         </form>
+
       </div>
+
     </div>
   );
 }

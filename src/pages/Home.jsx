@@ -20,6 +20,9 @@ import {
 } from "lucide-react";
 import "./Home.css";
 
+/* =========================================
+   TYPING HEADING
+========================================= */
 
 function TypingHeading() {
   const words = [
@@ -47,9 +50,13 @@ function TypingHeading() {
         setDeleting(false);
         setWordIndex((previous) => (previous + 1) % words.length);
       } else if (deleting) {
-        setDisplayText(currentWord.slice(0, -1).slice(0, displayText.length - 1));
+        setDisplayText(
+          currentWord.slice(0, displayText.length - 1)
+        );
       } else {
-        setDisplayText(currentWord.slice(0, displayText.length + 1));
+        setDisplayText(
+          currentWord.slice(0, displayText.length + 1)
+        );
       }
     }, delay);
 
@@ -65,7 +72,9 @@ function TypingHeading() {
   );
 }
 
-
+/* =========================================
+   HANDSHAKE ANIMATION
+========================================= */
 
 function JobMateLineAnimation() {
   return (
@@ -73,15 +82,11 @@ function JobMateLineAnimation() {
       <div className="premium-glow"></div>
 
       <div className="premium-image-wrap">
-
-        {/* Soft green aura */}
         <div className="premium-aura"></div>
 
-        {/* Orbit rings */}
         <div className="premium-orbit premium-orbit-one"></div>
         <div className="premium-orbit premium-orbit-two"></div>
 
-        {/* Floating particles */}
         <div className="premium-particles">
           <span></span>
           <span></span>
@@ -93,14 +98,12 @@ function JobMateLineAnimation() {
           <span></span>
         </div>
 
-        {/* Original image */}
         <img
           src="/pattajobs-handshake.png"
           alt="PattaJobs connecting a business owner with a worker"
           className="premium-handshake-image"
         />
 
-        {/* Pencil tracing */}
         <img
           src="/pattajobs-pencil-trace-11s.svg"
           alt=""
@@ -108,9 +111,7 @@ function JobMateLineAnimation() {
           className="premium-pencil-trace"
         />
 
-        {/* Green light sweep */}
         <div className="premium-light-sweep"></div>
-
       </div>
 
       <div className="premium-caption">
@@ -120,7 +121,6 @@ function JobMateLineAnimation() {
   );
 }
 
-
 /* =========================================
    WORKER CATEGORIES
 ========================================= */
@@ -128,31 +128,37 @@ function JobMateLineAnimation() {
 const workerCategories = [
   {
     title: "Electricians",
+    filterValue: "Electrician",
     description: "Electrical repairs and installations",
     icon: Zap,
   },
   {
     title: "Plumbers",
+    filterValue: "Plumber",
     description: "Water systems and plumbing services",
     icon: Droplets,
   },
   {
     title: "Carpenters",
+    filterValue: "Carpenter",
     description: "Woodwork and furniture services",
     icon: Hammer,
   },
   {
     title: "Painters",
+    filterValue: "Painter",
     description: "Interior and exterior painting",
     icon: Paintbrush,
   },
   {
     title: "Technicians",
+    filterValue: "Technician",
     description: "Technical repairs and maintenance",
     icon: Wrench,
   },
   {
     title: "Construction Workers",
+    filterValue: "Construction Worker",
     description: "Construction and building services",
     icon: HardHat,
   },
@@ -189,8 +195,10 @@ function Home() {
               opportunities and connecting with people easier.
             </p>
 
+            {/* THREE HERO BUTTONS */}
             <div className="hero-buttons">
-              <Link to="/jobs" className="btn-primary" >
+
+              <Link to="/jobs" className="btn-primary">
                 <Search size={18} />
                 Browse Jobs
                 <ArrowRight size={17} />
@@ -200,9 +208,20 @@ function Home() {
                 <Users size={18} />
                 Find Skilled Workers
               </Link>
+
+              <Link
+                to="/register"
+                className="btn-secondary hero-join-button"
+              >
+                <UserPlus size={18} />
+                Join as a Worker
+                <ArrowRight size={17} />
+              </Link>
+
             </div>
 
             <div className="hero-trust">
+
               <div className="trust-item">
                 <ShieldCheck size={18} />
                 <span>Easy to Explore</span>
@@ -212,11 +231,12 @@ function Home() {
                 <CheckCircle2 size={18} />
                 <span>Simple Connections</span>
               </div>
+
             </div>
 
           </div>
 
-          {/* NEW LINE DRAWING ANIMATION */}
+          {/* HERO ANIMATION */}
           <div className="hero-animation-area">
             <JobMateLineAnimation />
           </div>
@@ -328,7 +348,9 @@ function Home() {
 
               return (
                 <Link
-                  to="/workers"
+                  to={`/workers?category=${encodeURIComponent(
+                    category.filterValue
+                  )}`}
                   className="category-card"
                   key={category.title}
                 >
@@ -341,7 +363,10 @@ function Home() {
                     <p>{category.description}</p>
                   </div>
 
-                  <ArrowRight className="category-arrow" size={19} />
+                  <ArrowRight
+                    className="category-arrow"
+                    size={19}
+                  />
                 </Link>
               );
             })}
@@ -373,10 +398,13 @@ function Home() {
 
             <article className="step-card">
               <div className="step-number">01</div>
+
               <div className="step-icon">
                 <Search size={27} />
               </div>
+
               <h3>Explore Opportunities</h3>
+
               <p>
                 Browse available job vacancies or explore skilled worker
                 profiles.
@@ -385,10 +413,13 @@ function Home() {
 
             <article className="step-card">
               <div className="step-number">02</div>
+
               <div className="step-icon">
                 <FileText size={27} />
               </div>
+
               <h3>View Details</h3>
+
               <p>
                 Check job requirements or learn more about a worker's
                 skills and experience.
@@ -397,10 +428,13 @@ function Home() {
 
             <article className="step-card">
               <div className="step-number">03</div>
+
               <div className="step-icon">
                 <Handshake size={27} />
               </div>
+
               <h3>Take the Next Step</h3>
+
               <p>
                 Follow the employer's application instructions or contact
                 the skilled professional.
@@ -411,52 +445,6 @@ function Home() {
         </div>
       </section>
 
-      {/* JOIN AS WORKER */}
-      <section className="join-section">
-        <div className="section-container">
-
-          <div className="join-content">
-
-            <div className="join-text">
-              <span className="section-tag">JOIN OUR COMMUNITY</span>
-
-              <h2>
-                Are You a Skilled Worker?
-                <br />
-                Let People Discover Your Skills.
-              </h2>
-
-              <p>
-                Create your professional profile, showcase your experience,
-                and make it easier for people to find your services.
-              </p>
-
-              <Link to="/register" className="btn-primary">
-                <UserPlus size={18} />
-                Join as a Worker
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-
-            <div className="join-visual">
-              <div className="join-icon-circle">
-                <Users size={65} />
-              </div>
-
-              <div className="join-floating-icon join-float-one">
-                <CheckCircle2 size={23} />
-              </div>
-
-              <div className="join-floating-icon join-float-two">
-                <BriefcaseBusiness size={23} />
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-    
     </main>
   );
 }

@@ -6,6 +6,10 @@ import React, {
 } from "react";
 
 import {
+  useSearchParams,
+} from "react-router-dom";
+
+import {
   AnimatePresence,
   motion,
 } from "motion/react";
@@ -69,6 +73,54 @@ const WORKER_SKILLS = [
   "Mechanic",
   "Other",
 ];
+
+// ======================================
+// HELPER: NORMALIZE SKILL URL
+// ======================================
+
+const normalizeWorkerSkill = (value) => {
+  if (!value) return "";
+
+  const normalized = String(value)
+    .trim()
+    .toLowerCase()
+    .replace(/[-_]/g, " ")
+    .replace(/\s+/g, " ");
+
+  const aliases = {
+    electricians: "Electrician",
+    electrician: "Electrician",
+
+    plumbers: "Plumber",
+    plumber: "Plumber",
+
+    carpenters: "Carpenter",
+    carpenter: "Carpenter",
+
+    painters: "Painter",
+    painter: "Painter",
+
+    technicians: "Technician",
+    technician: "Technician",
+
+    "construction workers": "Construction Worker",
+    "construction worker": "Construction Worker",
+
+    masons: "Mason",
+    mason: "Mason",
+
+    welders: "Welder",
+    welder: "Welder",
+
+    mechanics: "Mechanic",
+    mechanic: "Mechanic",
+
+    others: "Other",
+    other: "Other",
+  };
+
+  return aliases[normalized] || "";
+};
 
 // ======================================
 // HELPER: DISPLAY VALUE
@@ -141,6 +193,8 @@ const isWorkerVerified = (ad) => {
 // ======================================
 
 function SkilledWorkers() {
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [ads, setAds] = useState([]);
 
   const [loading, setLoading] = useState(true);
@@ -151,13 +205,27 @@ function SkilledWorkers() {
 
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [selectedSkill, setSelectedSkill] = useState("");
+  const [selectedSkill, setSelectedSkill] = useState(() =>
+    normalizeWorkerSkill(searchParams.get("category"))
+  );
 
   const [selectedDistrict, setSelectedDistrict] = useState("");
 
   const [selectedAd, setSelectedAd] = useState(null);
 
   const [dateCheck, setDateCheck] = useState(Date.now());
+
+  // ======================================
+  // URL QUERY PARAMETER SYNC
+  // ======================================
+
+  useEffect(() => {
+    const categoryFromUrl = normalizeWorkerSkill(
+      searchParams.get("category")
+    );
+
+    setSelectedSkill(categoryFromUrl);
+  }, [searchParams]);
 
   // ======================================
   // FIRESTORE REAL-TIME LISTENER
@@ -249,6 +317,26 @@ function SkilledWorkers() {
   ]);
 
   // ======================================
+  // SKILL FILTER + URL UPDATE
+  // ======================================
+
+  const handleSkillChange = (skill) => {
+    setSelectedSkill(skill);
+
+    setSearchParams((currentParams) => {
+      const nextParams = new URLSearchParams(currentParams);
+
+      if (skill) {
+        nextParams.set("category", skill);
+      } else {
+        nextParams.delete("category");
+      }
+
+      return nextParams;
+    });
+  };
+
+  // ======================================
   // RESET FILTERS
   // ======================================
 
@@ -256,6 +344,13 @@ function SkilledWorkers() {
     setSearchTerm("");
     setSelectedSkill("");
     setSelectedDistrict("");
+
+    setSearchParams((currentParams) => {
+      const nextParams = new URLSearchParams(currentParams);
+      nextParams.delete("category");
+
+      return nextParams;
+    });
   };
 
   // ======================================
@@ -378,7 +473,6 @@ function SkilledWorkers() {
             </p>
           </div>
 
-
           <div className="sw-filter-controls">
 
             {/* SEARCH */}
@@ -394,12 +488,11 @@ function SkilledWorkers() {
               />
             </div>
 
-
             {/* SKILL */}
 
             <select
               value={selectedSkill}
-              onChange={(e) => setSelectedSkill(e.target.value)}
+              onChange={(e) => handleSkillChange(e.target.value)}
             >
               <option value="">All Skills</option>
 
@@ -410,7 +503,6 @@ function SkilledWorkers() {
               ))}
 
             </select>
-
 
             {/* DISTRICT */}
 
@@ -430,7 +522,6 @@ function SkilledWorkers() {
 
             </select>
 
-
             {/* RESET */}
 
             <motion.button
@@ -447,7 +538,6 @@ function SkilledWorkers() {
           </div>
 
         </motion.section>
-
 
         {/* ==================================
             RESULTS HEADER
@@ -475,7 +565,6 @@ function SkilledWorkers() {
 
         </motion.div>
 
-
         {/* ==================================
             LOADING
         ================================== */}
@@ -491,7 +580,6 @@ function SkilledWorkers() {
             <p>Loading skilled services...</p>
           </motion.div>
         )}
-
 
         {/* ==================================
             ERROR
@@ -510,7 +598,6 @@ function SkilledWorkers() {
             <p>{error}</p>
           </motion.div>
         )}
-
 
         {/* ==================================
             WORKER CARDS
@@ -576,13 +663,11 @@ function SkilledWorkers() {
 
                     </div>
 
-
                     {/* TITLE */}
 
                     <h3 className="sw-card-title">
                       {ad.title}
                     </h3>
-
 
                     {/* WORKER NAME + VERIFICATION */}
 
@@ -592,7 +677,6 @@ function SkilledWorkers() {
                         <User size={15} />
                         {ad.workerName || "Skilled Worker"}
                       </span>
-
 
                       <span
                         className={`sw-verified-chip ${verified ? "" : "not-verified"
@@ -609,14 +693,12 @@ function SkilledWorkers() {
 
                     </div>
 
-
                     {/* DESCRIPTION */}
 
                     <p className="sw-card-desc">
                       {ad.description ||
                         "Contact the worker for more service details."}
                     </p>
-
 
                     {/* LOCATION AND RATE */}
 
@@ -633,7 +715,6 @@ function SkilledWorkers() {
 
                     </div>
 
-
                     {/* ACTION BUTTONS */}
 
                     <div className="sw-card-footer">
@@ -649,7 +730,6 @@ function SkilledWorkers() {
                         </span>
                       </a>
 
-
                       <motion.button
                         type="button"
                         className="sw-view-btn"
@@ -662,7 +742,6 @@ function SkilledWorkers() {
                       </motion.button>
 
                     </div>
-
 
                     {/* EXPIRY */}
 
@@ -689,7 +768,6 @@ function SkilledWorkers() {
           </div>
 
         )}
-
 
         {/* ==================================
             EMPTY STATE
@@ -730,7 +808,6 @@ function SkilledWorkers() {
         )}
 
       </div>
-
 
       {/* ==================================
           DETAILS MODAL
@@ -787,7 +864,6 @@ function SkilledWorkers() {
 
                 </div>
 
-
                 <button
                   type="button"
                   className="sw-modal-close"
@@ -798,7 +874,6 @@ function SkilledWorkers() {
                 </button>
 
               </div>
-
 
               <div className="sw-modal-body">
 
@@ -852,7 +927,6 @@ function SkilledWorkers() {
 
                 </div>
 
-
                 {/* ==================================
                     SERVICE DESCRIPTION
                 ================================== */}
@@ -867,7 +941,6 @@ function SkilledWorkers() {
                   </p>
 
                 </div>
-
 
                 {/* ==================================
                     SERVICE INFORMATION
@@ -900,7 +973,6 @@ function SkilledWorkers() {
 
                 </div>
 
-
                 {/* ==================================
                     PROFESSIONAL INFORMATION
                 ================================== */}
@@ -919,7 +991,6 @@ function SkilledWorkers() {
                     </div>
 
                   </div>
-
 
                   <div className="sw-professional-grid">
 
@@ -942,7 +1013,6 @@ function SkilledWorkers() {
 
                     </div>
 
-
                     {/* EXPERIENCE */}
 
                     <div className="sw-professional-item">
@@ -963,7 +1033,6 @@ function SkilledWorkers() {
 
                     </div>
 
-
                     {/* OTHER SKILLS */}
 
                     <div className="sw-professional-item">
@@ -979,7 +1048,6 @@ function SkilledWorkers() {
                       </div>
 
                     </div>
-
 
                     {/* QUALIFICATIONS */}
 
@@ -999,7 +1067,6 @@ function SkilledWorkers() {
 
                     </div>
 
-
                     {/* PREVIOUS EXPERIENCE */}
 
                     <div className="sw-professional-item">
@@ -1017,7 +1084,6 @@ function SkilledWorkers() {
                       </div>
 
                     </div>
-
 
                     {/* EXPECTED RATE */}
 
@@ -1037,7 +1103,6 @@ function SkilledWorkers() {
 
                     </div>
 
-
                     {/* AVAILABILITY */}
 
                     <div className="sw-professional-item">
@@ -1055,7 +1120,6 @@ function SkilledWorkers() {
                       </div>
 
                     </div>
-
 
                     {/* VERIFIED DATE */}
 
@@ -1076,7 +1140,6 @@ function SkilledWorkers() {
                     </div>
 
                   </div>
-
 
                   {/* VERIFICATION STATUS */}
 
@@ -1103,7 +1166,6 @@ function SkilledWorkers() {
 
                 </div>
 
-
                 {/* VIEW ERROR */}
 
                 {viewError && (
@@ -1111,7 +1173,6 @@ function SkilledWorkers() {
                     {viewError}
                   </p>
                 )}
-
 
                 {/* ==================================
                     CONTACT
