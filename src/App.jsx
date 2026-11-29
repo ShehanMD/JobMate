@@ -23,6 +23,7 @@ import Navbar from "./components/common/NavBar";
 import Footer from "./components/common/Footer";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import JobsPage from "./pages/JobsPage";
+import Categories from "./pages/Categories";
 
 // ✅ Chatbot Import (Added)
 import Chatbot from "./components/common/Chatbot";
@@ -90,13 +91,13 @@ function AppContent() {
             element={<h1>About Page</h1>}
           />
 
-          <Route
-            path="/contact"
-            element={<h1>Contact Page</h1>}
-          />
+          <Route 
+            path="/categories" 
+            element={<Categories />} />
 
           <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/register" element={<Register />} 
+          />
 
           {/* User Pages */}
           <Route

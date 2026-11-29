@@ -33,7 +33,7 @@ function Footer() {
           <h4>Get Started</h4>
           <Link to="/login">Sign In</Link>
           <Link to="/register">Create Account</Link>
-          <Link to="/contact">Contact Support</Link>
+          <Link to="/categories">Categories</Link>
         </div>
 
         {/* Contact Info */}

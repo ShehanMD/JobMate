@@ -186,8 +186,8 @@ const unreadCount = notifications.filter((n) => !n.read).length;
             About
           </NavLink>
 
-          <NavLink to="/contact" onClick={closeMenu} className="nav-item">
-            Contact
+          <NavLink to="/categories" onClick={closeMenu} className="nav-item">
+            Categories
           </NavLink>
 
           {!currentUser && (
