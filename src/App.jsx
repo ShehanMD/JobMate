@@ -8,8 +8,9 @@ import {
 } from "react-router-dom";
 
 import React, { useState, useEffect } from "react";
-import Preloader from "./components/Preloader";
 
+import Preloader from "./components/Preloader";
+import VerifyEmail from "./pages/VerifyEmail";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -22,15 +23,17 @@ import Profile from "./pages/Profile";
 import Navbar from "./components/common/NavBar";
 import Footer from "./components/common/Footer";
 import ProtectedRoute from "./components/common/ProtectedRoute";
+
 import JobsPage from "./pages/JobsPage";
 import Categories from "./pages/Categories";
+import SkilledWorkers from "./pages/SkilledWorkers";
 
-// ✅ Chatbot Import (Added)
+// Chatbot
 import Chatbot from "./components/common/Chatbot";
 
+// Context Providers
 import { AuthProvider } from "./context/AuthContext";
 import { PublicJobsProvider } from "./context/PublicJobsContext";
-
 
 // Admin Pages
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -43,14 +46,16 @@ import ManageUsers from "./pages/admin/ManageUsers";
 import ManageWorkers from "./pages/admin/ManageWorkers";
 import WorkerProfile from "./pages/admin/WorkerProfile";
 
-import SkilledWorkers from "./pages/SkilledWorkers";
-
 import "./App.css";
+
+// ==========================================
+// APP CONTENT
+// ==========================================
 
 function AppContent() {
   const location = useLocation();
 
-  // Automatically scroll to top whenever route changes
+  // Scroll to top whenever route changes
   useEffect(() => {
     window.scrollTo({
       top: 0,
@@ -59,6 +64,7 @@ function AppContent() {
     });
   }, [location.pathname]);
 
+  // Detect admin pages
   const isAdminPage = location.pathname.startsWith("/admin");
 
   return (
@@ -69,39 +75,77 @@ function AppContent() {
         minHeight: "100vh",
       }}
     >
+      {/* Navbar - Hidden on Admin Pages */}
       {!isAdminPage && <Navbar />}
 
-      <main style={{ flex: 1, paddingTop: isAdminPage ? "0px" : "80px" }}>
+      <main
+        style={{
+          flex: 1,
+          paddingTop: isAdminPage ? "0px" : "80px",
+        }}
+      >
         <Routes>
-          {/* Public Pages */}
-          <Route path="/" element={<Home />} />
 
+          {/* =====================================
+              PUBLIC PAGES
+          ===================================== */}
+
+          <Route
+            path="/"
+            element={<Home />}
+          />
+
+          {/* Public Jobs Page */}
           <Route
             path="/jobs"
             element={<JobsPage />}
           />
 
+          {/* Public Skilled Workers Page */}
           <Route
             path="/workers"
             element={<SkilledWorkers />}
           />
-          
+
+          {/* Categories */}
+          <Route
+            path="/categories"
+            element={<Categories />}
+          />
+
+          {/* About */}
           <Route
             path="/about"
             element={<h1>About Page</h1>}
           />
 
-          <Route 
-            path="/categories" 
-            element={<Categories />} />
-
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} 
+          {/* Login */}
+          <Route
+            path="/login"
+            element={<Login />}
           />
 
-          {/* User Pages */}
+          {/* Register */}
           <Route
-            path="/jobs"
+            path="/register"
+            element={<Register />}
+          />
+
+          {/* Email Verification */}
+          {/* This must stay inside Routes */}
+          <Route
+            path="/verify-email"
+            element={<VerifyEmail />}
+          />
+
+
+          {/* =====================================
+              USER PAGES
+          ===================================== */}
+
+          {/* User Dashboard */}
+          <Route
+            path="/dashboard"
             element={
               <ProtectedRoute allowedRole="user">
                 <UserDashboard />
@@ -109,6 +153,7 @@ function AppContent() {
             }
           />
 
+          {/* Worker Dashboard */}
           <Route
             path="/worker-dashboard"
             element={
@@ -118,6 +163,7 @@ function AppContent() {
             }
           />
 
+          {/* User / Worker Profile */}
           <Route
             path="/profile"
             element={
@@ -127,13 +173,21 @@ function AppContent() {
             }
           />
 
-          {/* Admin Login */}
+
+          {/* =====================================
+              ADMIN LOGIN
+          ===================================== */}
+
           <Route
             path="/admin/login"
             element={<AdminLogin />}
           />
 
-          {/* Admin Layout and Nested Routes */}
+
+          {/* =====================================
+              ADMIN DASHBOARD & NESTED ROUTES
+          ===================================== */}
+
           <Route
             path="/admin"
             element={
@@ -142,10 +196,15 @@ function AppContent() {
               </ProtectedRoute>
             }
           >
+
+            {/* Default Admin Route */}
             <Route
               index
               element={
-                <Navigate to="/admin/dashboard" replace />
+                <Navigate
+                  to="/admin/dashboard"
+                  replace
+                />
               }
             />
 
@@ -161,7 +220,7 @@ function AppContent() {
               element={<ManageJobs />}
             />
 
-            {/* View Complete Job Details */}
+            {/* Job Details */}
             <Route
               path="jobs/:id"
               element={<JobDetails />}
@@ -173,75 +232,102 @@ function AppContent() {
               element={<CreateJob />}
             />
 
-            {/* Manage Users - Job Seekers */}
+            {/* Manage Users */}
             <Route
               path="users"
               element={<ManageUsers />}
             />
 
-            {/* Manage Workers - Skilled Workers */}
+            {/* Manage Workers */}
             <Route
               path="workers"
               element={<ManageWorkers />}
             />
 
-            {/* View Complete Worker Profile */}
+            {/* Worker Profile Details */}
             <Route
               path="workers/:id"
               element={<WorkerProfile />}
             />
+
           </Route>
 
-          {/* Owner Control */}
+
+          {/* =====================================
+              OWNER CONTROL
+          ===================================== */}
+
           <Route
             path="/owner-control"
             element={<AdminLogin />}
           />
 
-          {/* Invalid Routes */}
+
+          {/* =====================================
+              INVALID ROUTES
+          ===================================== */}
+
           <Route
             path="*"
-            element={<Navigate to="/" replace />}
+            element={
+              <Navigate
+                to="/"
+                replace
+              />
+            }
           />
+
         </Routes>
       </main>
 
-      {/* ✅ Chatbot Added - Hidden on Admin Pages */}
+      {/* Chatbot - Hidden on Admin Pages */}
       {!isAdminPage && <Chatbot />}
 
+      {/* Footer - Hidden on Admin Pages */}
       {!isAdminPage && <Footer />}
+
     </div>
   );
 }
 
+
+// ==========================================
+// MAIN APP
+// ==========================================
+
 function App() {
   const [isLoading, setIsLoading] = useState(true);
 
+  // Preloader
   useEffect(() => {
-    // Demo: Keep preloader for 2.2 seconds
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 2200);
 
     return () => clearTimeout(timer);
   }, []);
+
   return (
     <>
       <Preloader isLoading={isLoading} />
 
-
       <div className="website-content">
+
         <BrowserRouter>
+
           <PublicJobsProvider>
+
             <AuthProvider>
+
               <AppContent />
+
             </AuthProvider>
+
           </PublicJobsProvider>
+
         </BrowserRouter>
 
       </div>
-
-
     </>
   );
 }
