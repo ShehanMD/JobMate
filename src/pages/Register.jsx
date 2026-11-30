@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -23,6 +22,10 @@ function Register() {
   const { register, socialRegister } = useAuth();
 
   const navigate = useNavigate();
+
+  // ======================================
+  // STATES
+  // ======================================
 
   const [role, setRole] = useState("user");
 
@@ -71,11 +74,15 @@ function Register() {
   // ======================================
 
   const getErrorMessage = (err) => {
-    if (err.message === "ACCOUNT_ALREADY_REGISTERED") {
+    if (err?.message === "ACCOUNT_ALREADY_REGISTERED") {
       return "This account is already registered. Please sign in.";
     }
 
-    switch (err.code) {
+    if (err?.message === "SOCIAL_EMAIL_REQUIRED") {
+      return "Your social account does not provide an email address. Please use email registration.";
+    }
+
+    switch (err?.code) {
       case "auth/email-already-in-use":
         return "This email is already registered. Please sign in.";
 
@@ -97,18 +104,25 @@ function Register() {
       case "auth/account-exists-with-different-credential":
         return "An account already exists with another sign-in method.";
 
+      case "auth/too-many-requests":
+        return "Too many attempts. Please try again later.";
+
+      case "auth/unauthorized-continue-uri":
+      case "auth/invalid-continue-uri":
+        return "Verification link configuration error. Please contact support.";
+
       default:
-        return "Unable to create account. Please try again.";
+        return err?.message || "Unable to create account. Please try again.";
     }
   };
 
 
   // ======================================
-  // GET DASHBOARD PATH
+  // DASHBOARD PATH
   // ======================================
 
-  const getDashboardPath = () => {
-    return role === "worker"
+  const getDashboardPath = (selectedRole = role) => {
+    return selectedRole === "worker"
       ? "/worker-dashboard"
       : "/dashboard";
   };
@@ -125,13 +139,16 @@ function Register() {
 
     if (loading) return;
 
+    // Validate personal details.
     if (!validateProfileDetails()) return;
 
+    // Password confirmation.
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
+    // Password length.
     if (password.length < 6) {
       setError("Password must contain at least 6 characters.");
       return;
@@ -149,9 +166,15 @@ function Register() {
         location
       );
 
-      // Account is already Active and logged in.
-      navigate(getDashboardPath(), {
+      // Email verification is required.
+      // Do not navigate directly to the dashboard.
+
+      navigate("/verify-email", {
         replace: true,
+        state: {
+          email: email.trim(),
+          role,
+        },
       });
 
     } catch (err) {
@@ -177,11 +200,35 @@ function Register() {
     try {
       setLoading(true);
 
-      await socialRegister(provider, role);
+      const user = await socialRegister(provider, role);
 
-      // Go directly to the selected account dashboard.
-      navigate(getDashboardPath(), {
+      // A verified social account can enter
+      // its relevant dashboard directly.
+
+      if (user?.emailVerified === true) {
+        navigate(getDashboardPath(role), {
+          replace: true,
+        });
+
+        return;
+      }
+
+      // Social account without an email.
+      if (!user?.email) {
+        setError(
+          "Your social account does not provide an email address. Please use email registration."
+        );
+
+        return;
+      }
+
+      // Unverified social account.
+      navigate("/verify-email", {
         replace: true,
+        state: {
+          email: user.email,
+          role,
+        },
       });
 
     } catch (err) {
@@ -249,7 +296,10 @@ function Register() {
                     ? "type-option selected"
                     : "type-option"
                 }
-                onClick={() => setRole("user")}
+                onClick={() => {
+                  setRole("user");
+                  setError("");
+                }}
                 disabled={loading}
               >
 
@@ -271,7 +321,10 @@ function Register() {
                     ? "type-option selected"
                     : "type-option"
                 }
-                onClick={() => setRole("worker")}
+                onClick={() => {
+                  setRole("worker");
+                  setError("");
+                }}
                 disabled={loading}
               >
 
@@ -408,6 +461,7 @@ function Register() {
                     ? "Hide password"
                     : "Show password"
                 }
+                disabled={loading}
               >
 
                 {showPassword
@@ -490,7 +544,7 @@ function Register() {
 
               <Globe size={19} />
 
-              Google
+              {loading ? "Please wait..." : "Google"}
 
             </button>
 
@@ -505,7 +559,7 @@ function Register() {
                 f
               </span>
 
-              Facebook
+              {loading ? "Please wait..." : "Facebook"}
 
             </button>
 

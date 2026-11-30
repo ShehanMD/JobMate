@@ -1,0 +1,467 @@
+/* ======================================
+   PATTAJOBS EMAIL VERIFICATION
+====================================== */
+
+.verify-email-page {
+  min-height: calc(100vh - 80px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 45px 18px;
+
+  background: #f4f8f7;
+
+  font-family: inherit;
+}
+
+
+/* MAIN CARD */
+
+.verify-email-card {
+  width: 100%;
+  max-width: 510px;
+
+  padding: 42px 38px;
+
+  background: #ffffff;
+
+  border: 1px solid #e3ece7;
+  border-radius: 20px;
+
+  box-shadow: 0 15px 50px rgba(15, 65, 47, 0.09);
+
+  text-align: center;
+}
+
+
+/* ICON */
+
+.verify-email-icon {
+  width: 76px;
+  height: 76px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0 auto 22px;
+
+  border-radius: 22px;
+
+  background: #e6f7ef;
+  color: #07966b;
+}
+
+
+/* TAG */
+
+.verify-email-tag {
+  display: inline-block;
+
+  margin-bottom: 12px;
+
+  color: #07966b;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+}
+
+
+/* HEADING */
+
+.verify-email-card h1 {
+  margin: 0 0 13px;
+
+  color: #172536;
+
+  font-size: 28px;
+  font-weight: 800;
+}
+
+
+/* DESCRIPTION */
+
+.verify-email-description {
+  max-width: 390px;
+
+  margin: 0 auto 23px;
+
+  color: #71808d;
+
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+
+/* EMAIL ADDRESS */
+
+.verify-email-address-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  padding: 14px 12px;
+
+  margin-bottom: 25px;
+
+  border: 1px solid #dcece3;
+  border-radius: 10px;
+
+  background: #f3faf6;
+
+  color: #087b58;
+
+  overflow-wrap: anywhere;
+}
+
+.verify-email-address-box svg {
+  flex-shrink: 0;
+}
+
+.verify-email-address-box strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+
+/* SIGNED OUT EMAIL */
+
+.verify-email-address {
+  display: block;
+
+  margin-bottom: 20px;
+
+  color: #087b58;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* INSTRUCTIONS */
+
+.verify-email-instructions {
+  display: flex;
+  flex-direction: column;
+
+  gap: 13px;
+
+  margin-bottom: 25px;
+
+  text-align: left;
+}
+
+.verify-email-instructions > div {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+}
+
+.verify-email-instructions > div > span {
+  width: 27px;
+  height: 27px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #e5f7ee;
+  color: #07875f;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.verify-email-instructions p {
+  margin: 0;
+
+  color: #526273;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+/* PRIMARY BUTTON */
+
+.verify-primary-btn {
+  width: 100%;
+  min-height: 49px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  padding: 12px 18px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    135deg,
+    #078b62,
+    #06a477
+  );
+
+  color: #ffffff;
+
+  font-family: inherit;
+
+  font-size: 14px;
+  font-weight: 750;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+  box-sizing: border-box;
+}
+
+.verify-primary-btn:hover:not(:disabled) {
+  background: #06744f;
+
+  transform: translateY(-2px);
+}
+
+.verify-primary-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+
+/* RESEND BUTTON */
+
+.verify-resend-btn {
+  width: 100%;
+  min-height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  margin-top: 11px;
+  padding: 10px;
+
+  border: 1px solid #dcece3;
+  border-radius: 9px;
+
+  background: #f1faf5;
+  color: #087b58;
+
+  font-family: inherit;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.verify-resend-btn:hover:not(:disabled) {
+  background: #e0f4e9;
+}
+
+.verify-resend-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+
+/* SUCCESS MESSAGE */
+
+.verify-success-message {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 9px;
+
+  padding: 12px;
+
+  margin-bottom: 15px;
+
+  border: 1px solid #c8edda;
+  border-radius: 8px;
+
+  background: #e9f9ef;
+  color: #087c4f;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  text-align: left;
+}
+
+.verify-success-message svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+
+/* ERROR MESSAGE */
+
+.verify-error-message {
+  padding: 12px;
+
+  margin-bottom: 15px;
+
+  border: 1px solid #f8d2d2;
+  border-radius: 8px;
+
+  background: #fff0f0;
+  color: #cc3434;
+
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: left;
+}
+
+
+/* SPAM NOTE */
+
+.verify-email-spam-note {
+  margin: 20px 0 12px;
+
+  color: #8995a1;
+
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+
+/* LOGOUT */
+
+.verify-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  margin-top: 8px;
+  padding: 9px 15px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: transparent;
+  color: #758493;
+
+  font-family: inherit;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+}
+
+.verify-logout-btn:hover {
+  color: #d43d3d;
+  background: #fff0f0;
+}
+
+
+/* FOOTER */
+
+.verify-email-footer {
+  display: flex;
+  justify-content: center;
+
+  padding-top: 21px;
+  margin-top: 18px;
+
+  border-top: 1px solid #edf1ef;
+}
+
+.verify-email-footer a {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: #07875f;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  text-decoration: none;
+}
+
+.verify-email-footer a:hover {
+  color: #045d43;
+}
+
+
+/* LOADING SPINNER */
+
+.verify-spin {
+  animation: verify-spin-animation 0.8s linear infinite;
+}
+
+@keyframes verify-spin-animation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .verify-email-page {
+    min-height: calc(100vh - 70px);
+    padding: 30px 15px;
+  }
+
+  .verify-email-card {
+    padding: 30px 21px;
+    border-radius: 15px;
+  }
+
+  .verify-email-icon {
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+  }
+
+  .verify-email-card h1 {
+    font-size: 24px;
+  }
+
+  .verify-email-description {
+    font-size: 13px;
+  }
+
+  .verify-email-address-box strong {
+    font-size: 11px;
+  }
+
+  .verify-email-instructions p {
+    font-size: 12px;
+  }
+
+  .verify-primary-btn {
+    font-size: 13px;
+  }
+}

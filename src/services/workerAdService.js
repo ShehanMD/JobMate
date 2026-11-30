@@ -17,9 +17,15 @@ import {
 import {
   signInAnonymously,
   getIdTokenResult,
+  onAuthStateChanged,
+  signOut,
 } from "firebase/auth";
 
-import { auth, db } from "../firebase/firebase";
+import {
+  auth,
+  visitorAuth,
+  db,
+} from "../firebase/firebase";
 
 const workerAdsCollection = collection(db, "workerAds");
 
@@ -459,12 +465,60 @@ export const adminDeleteWorkerAd = async (adId) => {
 // Signed-in visitors use their normal Firebase UID.
 // Guests receive a persistent anonymous Firebase UID.
 
-const getViewer = async () => {
-  if (auth.currentUser) {
-    return auth.currentUser;
+// ======================================
+// ENSURE VIEWER AUTHENTICATION
+// ======================================
+
+// Wait until the main authentication state is restored.
+let mainAuthReadyPromise = null;
+
+const waitForMainAuthReady = () => {
+  if (!mainAuthReadyPromise) {
+    mainAuthReadyPromise = new Promise((resolve, reject) => {
+      let unsubscribe = () => {};
+
+      unsubscribe = onAuthStateChanged(
+        auth,
+        (user) => {
+          unsubscribe();
+          resolve(user);
+        },
+        (error) => {
+          unsubscribe();
+          reject(error);
+        }
+      );
+    });
   }
 
-  const result = await signInAnonymously(auth);
+  return mainAuthReadyPromise;
+};
+
+// Normal logged-in users use their actual Firebase UID.
+// Guests use a separate persistent anonymous Firebase UID.
+const getViewer = async () => {
+  await waitForMainAuthReady();
+
+  const mainUser = auth.currentUser;
+
+  // Normal signed-in account
+  if (mainUser && !mainUser.isAnonymous) {
+    return mainUser;
+  }
+
+  // Clean up any old anonymous session created
+  // previously on the main authentication instance.
+  if (mainUser?.isAnonymous) {
+    await signOut(auth);
+  }
+
+  // Reuse existing guest account
+  if (visitorAuth.currentUser) {
+    return visitorAuth.currentUser;
+  }
+
+  // Create a new guest account
+  const result = await signInAnonymously(visitorAuth);
 
   return result.user;
 };
