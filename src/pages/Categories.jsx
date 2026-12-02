@@ -2,85 +2,89 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Search,
-  Landmark,
   Briefcase,
-  Sprout,
-  Shirt,
+  BriefcaseBusiness,
   Building2,
+  Dumbbell,
+  Factory,
+  FlaskConical,
+  GraduationCap,
+  HandHeart,
+  Headphones,
+  HeartPulse,
+  Landmark,
+  Laptop,
+  Layers,
+  Megaphone,
   Palette,
   Plane,
-  ShoppingBag,
-  Shield,
-  Layers,
-  GraduationCap,
-  Zap,
-  Wrench,
-  Utensils,
-  Building,
-  HeartPulse,
-  Users,
-  Ship,
-  Factory,
-  Laptop,
-  Headphones,
-  Scale,
-  Truck,
-  Megaphone,
-  Tv,
-  MoreHorizontal,
-  FlaskConical,
-  HandHeart,
-  Dumbbell,
   Radio,
+  Scale,
+  Shield,
+  Ship,
+  Shirt,
+  ShoppingBag,
+  Sprout,
+  Truck,
+  Users,
+  Utensils,
+  Wallet,
+  Wrench,
+  Zap,
 } from "lucide-react";
+
 import "./Categories.css";
 
-const JOB_CATEGORIES = [
-  { name: "Accounting, Finance & Insurance", icon: Landmark },
-  { name: "Administrative & Office", icon: Briefcase },
-  { name: "Agriculture, Fisheries & Environment", icon: Sprout },
-  { name: "Apparel, Fashion & Design", icon: Shirt },
-  { name: "Architecture, Construction & Real Estate", icon: Building2 },
-  { name: "Arts & Recreation", icon: Palette },
-  { name: "Aviation & Marine", icon: Plane },
-  { name: "Consumer Services & Retail Trade", icon: ShoppingBag },
-  { name: "Defense & Security", icon: Shield },
-  { name: "Diversified", icon: Layers },
-  { name: "Education & Training", icon: GraduationCap },
-  { name: "Energy & Utilities", icon: Zap },
-  { name: "Engineering", icon: Factory },
-  { name: "Facilities Maintenance & Support Services", icon: Wrench },
-  { name: "Food, Hospitality & Tourism", icon: Utensils },
-  { name: "Government & Public Administration", icon: Building },
-  { name: "Healthcare & Personal Care", icon: HeartPulse },
-  { name: "Human Resources", icon: Users },
-  { name: "Imports and Exports", icon: Ship },
-  { name: "Industrial, Manufacturing & Production", icon: Factory },
-  { name: "Information Technology and Services", icon: Laptop },
+const CATEGORIES = [
+  { name: "All Vacancies", icon: BriefcaseBusiness },
+  { name: "IT-Sware/DB/QA/Web/Graphics/GIS", icon: Laptop },
+  { name: "IT-HWare/Networks/Systems", icon: Wrench },
+  { name: "Accounting/Auditing/Finance", icon: Landmark },
+  { name: "Banking & Finance/Insurance", icon: Wallet },
+  { name: "Sales/Marketing/Merchandising", icon: ShoppingBag },
+  { name: "HR/Training", icon: Users },
+  { name: "Corporate Management/Analysts", icon: BriefcaseBusiness },
+  { name: "Office Admin/Secretary/Receptionist", icon: Briefcase },
+  { name: "Civil Eng/Interior Design/Architecture", icon: Building2 },
+  { name: "IT-Telecoms", icon: Radio },
+  { name: "Customer Relations/Public Relations", icon: Headphones },
+  { name: "Logistics/Warehouse/Transport", icon: Truck },
+  { name: "Eng-Mech/Auto/Elec", icon: Zap },
+  { name: "Manufacturing/Operations", icon: Factory },
+  { name: "Media/Advert/Communication", icon: Megaphone },
+  { name: "Hotel/Restaurant/Hospitality", icon: Utensils },
+  { name: "Travel/Tourism", icon: Plane },
+  { name: "Sports/Fitness/Recreation", icon: Dumbbell },
+  { name: "Medical/Nursing/Healthcare", icon: HeartPulse },
+  { name: "Legal/Law", icon: Scale },
+  { name: "Supervision/Quality Control", icon: Layers },
+  { name: "Apparel/Clothing", icon: Shirt },
+  { name: "Ticketing/Airline/Marine", icon: Plane },
+  { name: "Education", icon: GraduationCap },
+  { name: "R&D/Science/Research", icon: FlaskConical },
+  { name: "Agriculture/Dairy/Environment", icon: Sprout },
+  { name: "Security", icon: Shield },
+  { name: "Fashion/Design/Beauty", icon: Palette },
+  { name: "International Development", icon: HandHeart },
   { name: "KPO/BPO", icon: Headphones },
-  { name: "Legal", icon: Scale },
-  { name: "Logistics and Supply Chain", icon: Truck },
-  { name: "Management Consulting", icon: Briefcase },
-  { name: "Marketing, Sales & Advertising", icon: Megaphone },
-  { name: "Media, Entertainment & Communications", icon: Tv },
-  { name: "Other", icon: MoreHorizontal },
-  { name: "Scientific (R&D) & Technical Services", icon: FlaskConical },
-  { name: "Social service & Non-Profit/NGOs", icon: HandHeart },
-  { name: "Sports & Fitness", icon: Dumbbell },
-  { name: "Telecommunications", icon: Radio },
+  { name: "Imports/Exports", icon: Ship },
 ];
 
 function Categories() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredCategories = JOB_CATEGORIES.filter((cat) =>
+  const filteredCategories = CATEGORIES.filter((cat) =>
     cat.name.toLowerCase().includes(searchTerm.toLowerCase().trim())
   );
 
-  const handleCategoryClick = (categoryName) => {
-    navigate(`/jobs?category=${encodeURIComponent(categoryName)}`);
-  };
+const handleCategoryClick = (categoryName) => {
+  if (categoryName === "All Vacancies") {
+    navigate("/jobs");
+    return;
+  }
+  navigate(`/jobs?category=${encodeURIComponent(categoryName)}`);
+};
 
   return (
     <div className="cat-page">
