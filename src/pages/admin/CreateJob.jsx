@@ -1,6 +1,11 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {
+  ImagePlus,
+  X,
+  UploadCloud,
+} from "lucide-react";
 
 import "./CreateJob.css";
 import DistrictDropdown from "../../components/common/DistrictDropdown";
@@ -10,9 +15,13 @@ import {
   getTodayColomboDate,
 } from "../../services/jobService";
 
+import {
+  uploadJobImage,
+  validateJobImage,
+} from "../../services/cloudinaryService";
+
 // ========================================
 // JOB CATEGORIES
-// Must match JobsPage.jsx exactly
 // ========================================
 
 const JOB_CATEGORIES = [
@@ -52,7 +61,6 @@ const JOB_CATEGORIES = [
 
 // ========================================
 // JOB TYPES
-// Must match JobsPage.jsx and Navbar.jsx
 // ========================================
 
 const JOB_TYPES = [
@@ -69,6 +77,7 @@ const JOB_TYPES = [
 
 function CreateJob() {
   const navigate = useNavigate();
+  const imageInputRef = useRef(null);
 
   const [formData, setFormData] = useState({
     title: "",
@@ -82,11 +91,27 @@ function CreateJob() {
     deadline: "",
   });
 
+  const [jobImage, setJobImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+
   const [message, setMessage] = useState("");
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // ========================================
-  // HANDLE INPUT CHANGE
+  // CLEANUP IMAGE PREVIEW URL
+  // ========================================
+
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  // ========================================
+  // HANDLE FORM INPUTS
   // ========================================
 
   const handleChange = (e) => {
@@ -101,44 +126,122 @@ function CreateJob() {
   };
 
   // ========================================
+  // HANDLE IMAGE SELECTION
+  // ========================================
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+
+    setMessage("");
+
+    if (!file) return;
+
+    const validationError = validateJobImage(file);
+
+    if (validationError) {
+      setJobImage(null);
+      setImagePreview("");
+
+      if (imageInputRef.current) {
+        imageInputRef.current.value = "";
+      }
+
+      setMessage(validationError);
+      return;
+    }
+
+    setJobImage(file);
+    setImagePreview(URL.createObjectURL(file));
+  };
+
+  // ========================================
+  // REMOVE SELECTED IMAGE
+  // ========================================
+
+  const handleRemoveImage = () => {
+    setJobImage(null);
+    setImagePreview("");
+
+    if (imageInputRef.current) {
+      imageInputRef.current.value = "";
+    }
+
+    setMessage("");
+  };
+
+  // ========================================
+  // VALIDATE FORM
+  // ========================================
+
+  const validateForm = (status) => {
+    if (status === "Active") {
+      const requiredFields = [
+        formData.title,
+        formData.company,
+        formData.location,
+        formData.type,
+        formData.salary,
+        formData.category,
+        formData.description,
+      ];
+
+      if (requiredFields.some((field) => !String(field || "").trim())) {
+        setMessage(
+          "Please fill in all required fields before publishing."
+        );
+
+        return false;
+      }
+    }
+
+    if (
+      formData.deadline &&
+      formData.deadline < getTodayColomboDate()
+    ) {
+      setMessage("Please select a valid future deadline.");
+      return false;
+    }
+
+    return true;
+  };
+
+  // ========================================
   // SAVE JOB
   // ========================================
 
   const handleSaveJob = async (status) => {
     if (saving) return;
 
-    // Required field validation for publishing.
-    if (status === "Active") {
-      if (
-        !formData.title.trim() ||
-        !formData.company.trim() ||
-        !formData.location ||
-        !formData.type ||
-        !formData.salary.trim() ||
-        !formData.category ||
-        !formData.description.trim()
-      ) {
-        setMessage(
-          "Please fill in all required fields before publishing."
-        );
-        return;
-      }
-    }
+    setMessage("");
 
-    // Validate application deadline.
-    if (
-      formData.deadline &&
-      formData.deadline < getTodayColomboDate()
-    ) {
-      setMessage("Please select a valid future deadline.");
-      return;
-    }
+    if (!validateForm(status)) return;
 
     try {
       setSaving(true);
-      setMessage("");
 
-      await createJob(formData, status);
+      let imageUrl = "";
+
+      // Upload selected image to Cloudinary.
+      if (jobImage) {
+        setUploadingImage(true);
+
+        imageUrl = await uploadJobImage(jobImage);
+
+        if (!imageUrl || typeof imageUrl !== "string") {
+          throw new Error("Image upload failed. Please try again.");
+        }
+
+        setUploadingImage(false);
+      }
+
+      // Save job details and image URL to Firestore.
+      await createJob(
+        {
+          ...formData,
+          imageUrl,
+        },
+        status
+      );
 
       alert(
         status === "Draft"
@@ -152,11 +255,13 @@ function CreateJob() {
       console.error("Unable to save job:", error);
 
       setMessage(
+        error?.message ||
         "Unable to save the job. Please try again."
       );
 
     } finally {
       setSaving(false);
+      setUploadingImage(false);
     }
   };
 
@@ -165,6 +270,8 @@ function CreateJob() {
   // ========================================
 
   const handleCancel = () => {
+    if (saving) return;
+
     navigate("/admin/jobs");
   };
 
@@ -194,28 +301,34 @@ function CreateJob() {
             {/* JOB TITLE */}
 
             <div className="create-job-field">
-              <label>Job Title *</label>
+              <label htmlFor="jobTitle">Job Title *</label>
 
               <input
+                id="jobTitle"
                 type="text"
                 name="title"
                 value={formData.title}
                 onChange={handleChange}
                 placeholder="Enter job title"
+                required
+                disabled={saving}
               />
             </div>
 
             {/* COMPANY NAME */}
 
             <div className="create-job-field">
-              <label>Company Name *</label>
+              <label htmlFor="company">Company Name *</label>
 
               <input
+                id="company"
                 type="text"
                 name="company"
                 value={formData.company}
                 onChange={handleChange}
                 placeholder="Enter company name"
+                required
+                disabled={saving}
               />
             </div>
 
@@ -236,107 +349,192 @@ function CreateJob() {
             {/* JOB TYPE */}
 
             <div className="create-job-field">
-              <label>Job Type *</label>
+              <label htmlFor="jobType">Job Type *</label>
 
               <select
+                id="jobType"
                 name="type"
                 value={formData.type}
                 onChange={handleChange}
+                required
+                disabled={saving}
               >
-
-                <option value="">
-                  Select job type
-                </option>
+                <option value="">Select job type</option>
 
                 {JOB_TYPES.map((type) => (
                   <option key={type} value={type}>
                     {type}
                   </option>
                 ))}
-
               </select>
             </div>
 
             {/* SALARY */}
 
             <div className="create-job-field">
-              <label>Salary *</label>
+              <label htmlFor="salary">Salary *</label>
 
               <input
+                id="salary"
                 type="text"
                 name="salary"
                 value={formData.salary}
                 onChange={handleChange}
                 placeholder="Enter salary range"
+                required
+                disabled={saving}
               />
             </div>
 
-            {/* JOB CATEGORY */}
+            {/* CATEGORY */}
 
             <div className="create-job-field">
-              <label>Category *</label>
+              <label htmlFor="category">Category *</label>
 
               <select
+                id="category"
                 name="category"
                 value={formData.category}
                 onChange={handleChange}
+                required
+                disabled={saving}
               >
-
-                <option value="">
-                  Select category
-                </option>
+                <option value="">Select category</option>
 
                 {JOB_CATEGORIES.map((category) => (
-                  <option
-                    key={category}
-                    value={category}
-                  >
+                  <option key={category} value={category}>
                     {category}
                   </option>
                 ))}
-
               </select>
             </div>
 
             {/* JOB DESCRIPTION */}
 
             <div className="create-job-field full-width">
-              <label>Job Description *</label>
+              <label htmlFor="description">
+                Job Description *
+              </label>
 
               <textarea
+                id="description"
                 rows="5"
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
                 placeholder="Describe the job role..."
+                required
+                disabled={saving}
               />
             </div>
 
             {/* REQUIREMENTS */}
 
             <div className="create-job-field full-width">
-              <label>Requirements</label>
+              <label htmlFor="requirements">
+                Requirements
+              </label>
 
               <textarea
+                id="requirements"
                 rows="5"
                 name="requirements"
                 value={formData.requirements}
                 onChange={handleChange}
                 placeholder="Enter job requirements..."
+                disabled={saving}
               />
+            </div>
+
+            {/* JOB DETAILS IMAGE */}
+
+            <div className="create-job-field full-width">
+
+              <label>Job Details Image (Optional)</label>
+
+              <div className="job-image-upload-box">
+
+                {!imagePreview ? (
+
+                  <label
+                    className="job-image-upload-label"
+                    htmlFor="jobDetailsImage"
+                  >
+                    <ImagePlus size={38} />
+
+                    <strong>Upload Job Image</strong>
+
+                    <span>
+                      Click here to select an image
+                    </span>
+
+                    <small>
+                      JPG, PNG or WEBP · Maximum 5MB
+                    </small>
+
+                    <input
+                      ref={imageInputRef}
+                      id="jobDetailsImage"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleImageChange}
+                      disabled={saving}
+                      hidden
+                    />
+                  </label>
+
+                ) : (
+
+                  <div className="job-image-preview">
+
+                    <img
+                      src={imagePreview}
+                      alt="Selected job details preview"
+                    />
+
+                    <button
+                      type="button"
+                      className="job-image-remove"
+                      onClick={handleRemoveImage}
+                      disabled={saving}
+                      aria-label="Remove selected image"
+                    >
+                      <X size={19} />
+                    </button>
+
+                    <div className="job-image-preview-info">
+                      <ImagePlus size={17} />
+
+                      <span>{jobImage?.name}</span>
+                    </div>
+
+                  </div>
+
+                )}
+
+              </div>
+
+              <p className="job-image-help">
+                This image will appear in the job details page.
+              </p>
+
             </div>
 
             {/* APPLICATION DEADLINE */}
 
             <div className="create-job-field">
-              <label>Application Deadline</label>
+              <label htmlFor="deadline">
+                Application Deadline
+              </label>
 
               <input
+                id="deadline"
                 type="date"
                 name="deadline"
                 value={formData.deadline}
                 min={getTodayColomboDate()}
                 onChange={handleChange}
+                disabled={saving}
               />
             </div>
 
@@ -345,8 +543,17 @@ function CreateJob() {
           {/* ERROR MESSAGE */}
 
           {message && (
-            <p className="create-job-error">
+            <p className="create-job-error" role="alert">
               {message}
+            </p>
+          )}
+
+          {/* UPLOAD STATUS */}
+
+          {uploadingImage && (
+            <p className="job-image-upload-status">
+              <UploadCloud size={18} />
+              Uploading job image to Cloudinary...
             </p>
           )}
 
@@ -377,7 +584,11 @@ function CreateJob() {
               className="create-job-publish"
               disabled={saving}
             >
-              {saving ? "Publishing..." : "Publish Job"}
+              {saving
+                ? uploadingImage
+                  ? "Uploading Image..."
+                  : "Publishing..."
+                : "Publish Job"}
             </button>
 
           </div>
@@ -385,7 +596,6 @@ function CreateJob() {
         </form>
 
       </div>
-
     </div>
   );
 }

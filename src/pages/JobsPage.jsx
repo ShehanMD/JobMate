@@ -99,7 +99,7 @@ const cardVariants = {
 // ========================================
 
 
-  // ========================================
+// ========================================
 // JOB CATEGORIES
 // IMPORTANT:
 // These values must match CreateJob.jsx
@@ -1126,6 +1126,24 @@ function JobsPage() {
                 </button>
 
               </div>
+
+              {/* JOB DETAILS IMAGE */}
+
+              {(selectedJob.imageUrl || selectedJob.detailsImageUrl) && (
+                <div className="public-job-detail-image">
+                  <img
+                    src={
+                      selectedJob.imageUrl ||
+                      selectedJob.detailsImageUrl
+                    }
+                    alt={`${selectedJob.title || "Job"} details`}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                </div>
+              )}
 
               {/* MODAL CONTENT */}
 

@@ -1,155 +1,194 @@
 
 import {
-    addDoc,
-    collection,
-    deleteDoc,
-    doc,
-    onSnapshot,
-    query,
-    serverTimestamp,
-    updateDoc,
-    where,
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
 } from "firebase/firestore";
 
 import { auth, db } from "../firebase/firebase";
 
 const jobsCollection = collection(db, "jobs");
 
-// Sri Lanka date in YYYY-MM-DD format
+// ========================================
+// SRI LANKA DATE
+// ========================================
+
 export const getTodayColomboDate = () => {
-    const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Colombo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Colombo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
 
-    const values = Object.fromEntries(
-        parts.map((part) => [part.type, part.value])
-    );
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value])
+  );
 
-    return `${values.year}-${values.month}-${values.day}`;
+  return `${values.year}-${values.month}-${values.day}`;
 };
 
-// Check whether a job deadline has passed
+// ========================================
+// CHECK JOB EXPIRY
+// ========================================
+
 export const isJobExpired = (job) => {
-    return Boolean(job.deadline) &&
-        job.deadline < getTodayColomboDate();
+  return (
+    Boolean(job.deadline) &&
+    job.deadline < getTodayColomboDate()
+  );
 };
 
-// Get the status that should be displayed
+// ========================================
+// GET DISPLAY STATUS
+// ========================================
+
 export const getJobDisplayStatus = (job) => {
-    if (job.status === "Active" && isJobExpired(job)) {
-        return "Expired";
-    }
+  if (job.status === "Active" && isJobExpired(job)) {
+    return "Expired";
+  }
 
-    return job.status || "Draft";
+  return job.status || "Draft";
 };
 
-// Sort jobs by creation date
+// ========================================
+// SORT JOBS
+// ========================================
+
 const sortJobs = (jobs) => {
-    return [...jobs].sort((a, b) => {
-        const dateA = a.createdAt?.toMillis
-            ? a.createdAt.toMillis()
-            : new Date(a.createdAt || 0).getTime();
+  return [...jobs].sort((a, b) => {
+    const dateA = a.createdAt?.toMillis
+      ? a.createdAt.toMillis()
+      : new Date(a.createdAt || 0).getTime();
 
-        const dateB = b.createdAt?.toMillis
-            ? b.createdAt.toMillis()
-            : new Date(b.createdAt || 0).getTime();
+    const dateB = b.createdAt?.toMillis
+      ? b.createdAt.toMillis()
+      : new Date(b.createdAt || 0).getTime();
 
-        return dateB - dateA;
-    });
+    return dateB - dateA;
+  });
 };
 
-// Create a new job
+// ========================================
+// CREATE JOB
+// ========================================
+
 export const createJob = async (formData, status) => {
-    const newJob = {
-        title: formData.title.trim(),
-        company: formData.company.trim(),
-        location: formData.location,
-        type: formData.type,
-        salary: formData.salary.trim(),
-        category: formData.category,
-        description: formData.description.trim(),
-        requirements: formData.requirements.trim(),
-        deadline: formData.deadline || null,
+  const newJob = {
+    title: formData.title.trim(),
+    company: formData.company.trim(),
+    location: formData.location,
+    type: formData.type,
+    salary: formData.salary.trim(),
+    category: formData.category,
+    description: formData.description.trim(),
+    requirements: formData.requirements.trim(),
+    deadline: formData.deadline || null,
 
-        status,
+    // Cloudinary image URL
+    imageUrl: formData.imageUrl || "",
 
-        createdBy: auth.currentUser?.uid || null,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-    };
+    status,
 
-    const docRef = await addDoc(jobsCollection, newJob);
+    createdBy: auth.currentUser?.uid || null,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
 
-    return docRef.id;
+  const docRef = await addDoc(jobsCollection, newJob);
+
+  return docRef.id;
 };
 
-// Update an existing job
+// ========================================
+// UPDATE JOB
+// ========================================
+
 export const updateJob = async (jobId, updatedData) => {
-    const jobRef = doc(db, "jobs", jobId);
+  const jobRef = doc(db, "jobs", jobId);
 
-    await updateDoc(jobRef, {
-        ...updatedData,
-        updatedAt: serverTimestamp(),
-    });
+  await updateDoc(jobRef, {
+    ...updatedData,
+    updatedAt: serverTimestamp(),
+  });
 };
 
-// Delete a job manually
+// ========================================
+// DELETE JOB
+// ========================================
+
 export const deleteJob = async (jobId) => {
-    const jobRef = doc(db, "jobs", jobId);
-    await deleteDoc(jobRef);
+  const jobRef = doc(db, "jobs", jobId);
+
+  await deleteDoc(jobRef);
 };
 
-// Listen to all jobs (Admin)
+// ========================================
+// ADMIN: SUBSCRIBE TO ALL JOBS
+// ========================================
+
 export const subscribeToAllJobs = (callback, onError) => {
-    return onSnapshot(
-        jobsCollection,
-        (snapshot) => {
-            const jobs = snapshot.docs.map((item) => ({
-                id: item.id,
-                ...item.data(),
-            }));
+  return onSnapshot(
+    jobsCollection,
+    (snapshot) => {
+      const jobs = snapshot.docs.map((item) => ({
+        id: item.id,
+        ...item.data(),
+      }));
 
-            callback(sortJobs(jobs));
-        },
-        onError
-    );
+      callback(sortJobs(jobs));
+    },
+    onError
+  );
 };
 
-// Listen to active jobs (Public Website)
+// ========================================
+// PUBLIC WEBSITE: SUBSCRIBE TO ACTIVE JOBS
+// ========================================
+
 export const subscribeToPublicJobs = (callback, onError) => {
-    const activeJobsQuery = query(
-        jobsCollection,
-        where("status", "==", "Active")
-    );
+  const activeJobsQuery = query(
+    jobsCollection,
+    where("status", "==", "Active")
+  );
 
-    return onSnapshot(
-        activeJobsQuery,
-        (snapshot) => {
-            const jobs = snapshot.docs.map((item) => ({
-                id: item.id,
-                ...item.data(),
-            }));
+  return onSnapshot(
+    activeJobsQuery,
+    (snapshot) => {
+      const jobs = snapshot.docs.map((item) => ({
+        id: item.id,
+        ...item.data(),
+      }));
 
-            callback(sortJobs(jobs));
-        },
-        onError
-    );
+      callback(sortJobs(jobs));
+    },
+    onError
+  );
 };
 
-// Listen to a single job
+// ========================================
+// SUBSCRIBE TO SINGLE JOB
+// ========================================
+
 export const subscribeToJob = (jobId, callback, onError) => {
-    return onSnapshot(
-        doc(db, "jobs", jobId),
-        (snapshot) => {
-            callback(
-                snapshot.exists()
-                    ? { id: snapshot.id, ...snapshot.data() }
-                    : null
-            );
-        },
-        onError
-    );
+  return onSnapshot(
+    doc(db, "jobs", jobId),
+    (snapshot) => {
+      callback(
+        snapshot.exists()
+          ? {
+              id: snapshot.id,
+              ...snapshot.data(),
+            }
+          : null
+      );
+    },
+    onError
+  );
 };
