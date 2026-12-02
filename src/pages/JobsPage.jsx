@@ -159,7 +159,12 @@ const CATEGORY_ICON_MAP = {
   "Imports/Exports": Ship,
 };
 
-const JOB_CATEGORIES = Object.keys(CATEGORY_ICON_MAP);
+// ========================================
+// JOB CATEGORIES
+// IMPORTANT:
+// These values must match CreateJob.jsx
+// and ManageJobs.jsx
+// ========================================
 
 function getCategoryIcon(categoryName) {
   if (!categoryName) return Briefcase;
@@ -1176,6 +1181,24 @@ function JobsPage() {
                 </button>
 
               </div>
+
+              {/* JOB DETAILS IMAGE */}
+
+              {(selectedJob.imageUrl || selectedJob.detailsImageUrl) && (
+                <div className="public-job-detail-image">
+                  <img
+                    src={
+                      selectedJob.imageUrl ||
+                      selectedJob.detailsImageUrl
+                    }
+                    alt={`${selectedJob.title || "Job"} details`}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                  />
+                </div>
+              )}
 
               {/* MODAL CONTENT */}
 
