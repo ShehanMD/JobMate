@@ -2,6 +2,7 @@ import React, {
   useMemo,
   useState,
   useEffect,
+  useRef,
 } from "react";
 
 import {
@@ -55,6 +56,8 @@ import {
   HandHeart,
   Dumbbell,
   Radio,
+  ChevronDown,
+  Check,
 } from "lucide-react";
 
 import { usePublicJobs } from "../context/PublicJobsContext";
@@ -121,49 +124,50 @@ const cardVariants = {
 };
 
 const CATEGORY_ICON_MAP = {
-  "Accounting, Finance & Insurance": Landmark,
-  "Administrative & Office": Briefcase,
-  "Agriculture, Fisheries & Environment": Sprout,
-  "Apparel, Fashion & Design": Shirt,
-  "Architecture, Construction & Real Estate": Building2,
-  "Arts & Recreation": Palette,
-  "Aviation & Marine": Plane,
-  "Consumer Services & Retail Trade": ShoppingBag,
-  "Defense & Security": Shield,
-  "Diversified": Layers,
-  "Education & Training": GraduationCap,
-  "Energy & Utilities": Zap,
-  "Engineering": Wrench,
-  "Facilities Maintenance & Support Services": Settings,
-  "Food, Hospitality & Tourism": Utensils,
-  "Government & Public Administration": Building,
-  "Healthcare & Personal Care": HeartPulse,
-  "Human Resources": Users,
-  "Imports and Exports": Ship,
-  "Industrial, Manufacturing & Production": Factory,
-  "Information Technology and Services": Laptop,
+  "IT-Sware/DB/QA/Web/Graphics/GIS": Laptop,
+  "IT-HWare/Networks/Systems": Wrench,
+  "Accounting/Auditing/Finance": Landmark,
+  "Banking & Finance/Insurance": Wallet,
+  "Sales/Marketing/Merchandising": ShoppingBag,
+  "HR/Training": Users,
+  "Corporate Management/Analysts": BriefcaseBusiness,
+  "Office Admin/Secretary/Receptionist": Briefcase,
+  "Civil Eng/Interior Design/Architecture": Building2,
+  "IT-Telecoms": Radio,
+  "Customer Relations/Public Relations": Headphones,
+  "Logistics/Warehouse/Transport": Truck,
+  "Eng-Mech/Auto/Elec": Zap,
+  "Manufacturing/Operations": Factory,
+  "Media/Advert/Communication": Megaphone,
+  "Hotel/Restaurant/Hospitality": Utensils,
+  "Travel/Tourism": Plane,
+  "Sports/Fitness/Recreation": Dumbbell,
+  "Medical/Nursing/Healthcare": HeartPulse,
+  "Legal/Law": Scale,
+  "Supervision/Quality Control": Layers,
+  "Apparel/Clothing": Shirt,
+  "Ticketing/Airline/Marine": Plane,
+  "Education": GraduationCap,
+  "R&D/Science/Research": FlaskConical,
+  "Agriculture/Dairy/Environment": Sprout,
+  "Security": Shield,
+  "Fashion/Design/Beauty": Palette,
+  "International Development": HandHeart,
   "KPO/BPO": Headphones,
-  "Legal": Scale,
-  "Logistics and Supply Chain": Truck,
-  "Management Consulting": BriefcaseBusiness,
-  "Marketing, Sales & Advertising": Megaphone,
-  "Media, Entertainment & Communications": Tv,
-  "Other": Briefcase,
-  "Scientific (R&D) & Technical Services": FlaskConical,
-  "Social service & Non-Profit/NGOs": HandHeart,
-  "Sports & Fitness": Dumbbell,
-  "Telecommunications": Radio,
+  "Imports/Exports": Ship,
 };
 
 const JOB_CATEGORIES = Object.keys(CATEGORY_ICON_MAP);
 
+const clean = (v) =>
+  String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+const isMatch = (a, b) =>
+  clean(a) === clean(b) ||
+  clean(b).split(" ").some((w) => w.length > 2 && clean(a).includes(w));
+
 function getCategoryIcon(categoryName) {
-  if (!categoryName) return Briefcase;
-
-  const key = Object.keys(CATEGORY_ICON_MAP).find(
-    (k) => k.toLowerCase() === String(categoryName).toLowerCase().trim()
-  );
-
+  const key = JOB_CATEGORIES.find((k) => isMatch(categoryName, k));
   return key ? CATEGORY_ICON_MAP[key] : Briefcase;
 }
 
@@ -430,6 +434,95 @@ function JobCard({ job, onViewDetails }) {
   );
 }
 
+  // ========================================
+  // MULTI-SELECT DROPDOWN WITH TICKS
+  // ========================================
+
+  function MultiSelectDropdown({
+    label,
+    options,
+    selected,
+    onChange,
+  }) {
+    const [open, setOpen] = useState(false);
+    const dropdownRef = useRef(null);
+
+    useEffect(() => {
+      const handleClickOutside = (e) => {
+        if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+          setOpen(false);
+        }
+      };
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    const toggleOption = (option) => {
+      if (selected.includes(option)) {
+        onChange(selected.filter((item) => item !== option));
+      } else {
+        onChange([...selected, option]);
+      }
+    };
+
+    const buttonText =
+      selected.length === 0
+        ? label
+        : selected.length === 1
+        ? selected[0]
+        : `${selected.length} Selected`;
+
+    return (
+      <div className="jobs-multiselect" ref={dropdownRef}>
+        <button
+          type="button"
+          className={`jobs-multiselect-trigger ${open ? "is-open" : ""} ${
+            selected.length > 0 ? "has-selection" : ""
+          }`}
+          onClick={() => setOpen((prev) => !prev)}
+        >
+          <span className="jobs-multiselect-text">{buttonText}</span>
+          <ChevronDown size={15} className="jobs-multiselect-arrow" />
+        </button>
+
+        {open && (
+          <div className="jobs-multiselect-menu">
+            {selected.length > 0 && (
+              <button
+                type="button"
+                className="jobs-multiselect-clear"
+                onClick={() => onChange([])}
+              >
+                Clear selection ({selected.length})
+              </button>
+            )}
+
+            <div className="jobs-multiselect-list">
+              {options.map((option) => {
+                const isChecked = selected.includes(option);
+                return (
+                  <button
+                    type="button"
+                    key={option}
+                    className={`jobs-multiselect-option ${
+                      isChecked ? "is-checked" : ""
+                    }`}
+                    onClick={() => toggleOption(option)}
+                  >
+                    <span className="jobs-multiselect-box">
+                      {isChecked && <Check size={12} strokeWidth={3} />}
+                    </span>
+                    <span className="jobs-multiselect-label">{option}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
 // ========================================
 // JOBS PAGE
 // ========================================
@@ -446,81 +539,44 @@ function JobsPage() {
 
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [categoryFilter, setCategoryFilter] = useState(() =>
-    getValidJobCategory(searchParams.get("category"))
-  );
 
-  const [typeFilter, setTypeFilter] = useState(() =>
-    getValidJobType(searchParams.get("type"))
-  );
+  const [categoryFilter, setCategoryFilter] = useState(() => {
+    const val = getValidJobCategory(searchParams.get("category"));
+    return val !== "All" ? [val] : [];
+  });
 
-  const [locationFilter, setLocationFilter] = useState("All");
+  const [typeFilter, setTypeFilter] = useState(() => {
+    const val = getValidJobType(searchParams.get("type"));
+    return val !== "All" ? [val] : [];
+  });
+
+  const [locationFilter, setLocationFilter] = useState([]);
 
   const [selectedJob, setSelectedJob] = useState(null);
-
   const [dateCheck, setDateCheck] = useState(Date.now());
 
-  // ========================================
-  // SYNC FILTERS WITH URL
-  // Supports direct links and browser navigation
-  // ========================================
-
   useEffect(() => {
-    const urlType = getValidJobType(
-      searchParams.get("type")
-    );
+    const urlType = getValidJobType(searchParams.get("type"));
+    const urlCategory = getValidJobCategory(searchParams.get("category"));
 
-    const urlCategory = getValidJobCategory(
-      searchParams.get("category")
-    );
-
-    setTypeFilter(urlType);
-    setCategoryFilter(urlCategory);
-
+    if (urlType !== "All") setTypeFilter([urlType]);
+    if (urlCategory !== "All") setCategoryFilter([urlCategory]);
   }, [searchParams]);
 
-  // ========================================
-  // UPDATE URL FILTERS
-  // ========================================
-
-  const updateUrlFilters = (newType, newCategory) => {
+  const handleCategoryChange = (newValues) => {
+    setCategoryFilter(newValues);
     const params = new URLSearchParams(searchParams);
-
-    if (newType && newType !== "All") {
-      params.set("type", newType);
-    } else {
-      params.delete("type");
-    }
-
-    if (newCategory && newCategory !== "All") {
-      params.set("category", newCategory);
-    } else {
-      params.delete("category");
-    }
-
-    setSearchParams(params, {
-      replace: true,
-    });
+    if (newValues.length === 1) params.set("category", newValues[0]);
+    else params.delete("category");
+    setSearchParams(params, { replace: true });
   };
 
-  // ========================================
-  // HANDLE CATEGORY CHANGE
-  // ========================================
-
-  const handleCategoryChange = (value) => {
-    setCategoryFilter(value);
-
-    updateUrlFilters(typeFilter, value);
-  };
-
-  // ========================================
-  // HANDLE JOB TYPE CHANGE
-  // ========================================
-
-  const handleTypeChange = (value) => {
-    setTypeFilter(value);
-
-    updateUrlFilters(value, categoryFilter);
+  const handleTypeChange = (newValues) => {
+    setTypeFilter(newValues);
+    const params = new URLSearchParams(searchParams);
+    if (newValues.length === 1) params.set("type", newValues[0]);
+    else params.delete("type");
+    setSearchParams(params, { replace: true });
   };
 
   // ========================================
@@ -583,19 +639,17 @@ function JobsPage() {
           .toLowerCase()
           .includes(search);
 
-      const matchesCategory =
-        categoryFilter === "All" ||
-        job.category === categoryFilter;
+          const matchesCategory =
+          !categoryFilter.length ||
+            categoryFilter.some((c) => isMatch(job.category, c));
+          const matchesType = 
+          !typeFilter.length ||
+          typeFilter.some((t) => clean(job.type) === clean(t));
+          const matchesLocation = 
+          !locationFilter.length ||
+          locationFilter.some((l) => clean(job.location) === clean(l));
 
-      const matchesType =
-        typeFilter === "All" ||
-        job.type === typeFilter;
-
-      const matchesLocation =
-        locationFilter === "All" ||
-        job.location === locationFilter;
-
-      return (
+                return (
         matchesSearch &&
         matchesCategory &&
         matchesType &&
@@ -618,21 +672,17 @@ function JobsPage() {
 
   const handleResetFilters = () => {
     setSearchTerm("");
-    setCategoryFilter("All");
-    setTypeFilter("All");
-    setLocationFilter("All");
-
-    // Remove category and type from URL.
-    setSearchParams({}, {
-      replace: true,
-    });
+    setCategoryFilter([]);
+    setTypeFilter([]);
+    setLocationFilter([]);
+    setSearchParams({}, { replace: true });
   };
 
   const hasActiveFilters =
     searchTerm.trim() !== "" ||
-    categoryFilter !== "All" ||
-    typeFilter !== "All" ||
-    locationFilter !== "All";
+    categoryFilter.length > 0 ||
+    typeFilter.length > 0 ||
+    locationFilter.length > 0;
 
   // ========================================
   // OPEN JOB DETAILS
@@ -777,60 +827,29 @@ function JobsPage() {
               />
 
             </div>
-
             {/* CATEGORY */}
-
-            <select
-              value={categoryFilter}
-              onChange={(e) => handleCategoryChange(e.target.value)}
-              aria-label="Filter by category"
-            >
-
-              <option value="All">All Categories</option>
-
-              {JOB_CATEGORIES.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-
-            </select>
+            <MultiSelectDropdown
+              label="All Categories"
+              options={JOB_CATEGORIES}
+              selected={categoryFilter}
+              onChange={handleCategoryChange}
+            />
 
             {/* JOB TYPE */}
-
-            <select
-              value={typeFilter}
-              onChange={(e) => handleTypeChange(e.target.value)}
-              aria-label="Filter by job type"
-            >
-
-              <option value="All">All Job Types</option>
-
-              {JOB_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-
-            </select>
+            <MultiSelectDropdown
+              label="All Job Types"
+              options={JOB_TYPES}
+              selected={typeFilter}
+              onChange={handleTypeChange}
+            />
 
             {/* LOCATION */}
-
-            <select
-              value={locationFilter}
-              onChange={(e) => setLocationFilter(e.target.value)}
-              aria-label="Filter by district"
-            >
-
-              <option value="All">All Districts</option>
-
-              {locations.map((location) => (
-                <option key={location} value={location}>
-                  {location}
-                </option>
-              ))}
-
-            </select>
+            <MultiSelectDropdown
+              label="All Districts"
+              options={locations}
+              selected={locationFilter}
+              onChange={setLocationFilter}
+            />
 
             {/* RESET */}
 
@@ -869,29 +888,23 @@ function JobsPage() {
                 Active filters:
               </span>
 
-              {categoryFilter !== "All" && (
-                <span className="jobs-filter-tag">
-                  {categoryFilter}
+{categoryFilter.map((cat) => (
+                <span key={cat} className="jobs-filter-tag">
+                  {cat}
                 </span>
-              )}
+              ))}
 
-              {typeFilter !== "All" && (
-                <span className="jobs-filter-tag">
-                  {typeFilter}
+              {typeFilter.map((type) => (
+                <span key={type} className="jobs-filter-tag">
+                  {type}
                 </span>
-              )}
+              ))}
 
-              {locationFilter !== "All" && (
-                <span className="jobs-filter-tag">
-                  {locationFilter}
+              {locationFilter.map((loc) => (
+                <span key={loc} className="jobs-filter-tag">
+                  {loc}
                 </span>
-              )}
-
-              {searchTerm.trim() && (
-                <span className="jobs-filter-tag">
-                  {searchTerm.trim()}
-                </span>
-              )}
+              ))}
 
             </div>
 
@@ -946,6 +959,9 @@ function JobsPage() {
           </motion.span>
 
         </motion.div>
+
+        <div className="jobs-content-layout">
+          <div className="jobs-list-column">
 
         {/* ==================================
             LOADING
@@ -1074,6 +1090,21 @@ function JobsPage() {
             </motion.div>
 
           )}
+
+          </div>
+            <aside className="jobs-ad-sidebar" aria-label="Advertisement">
+              <div className="jobs-ad-banner">
+                <span className="jobs-ad-badge">SPONSORED</span>
+                <div className="jobs-ad-slot">
+                  <p className="jobs-ad-title">Advertise on PattaJobs</p>
+                  <p className="jobs-ad-sub">
+                    Reach thousands of job seekers &amp; skilled workers across Sri Lanka.
+                  </p>
+                  <span className="jobs-ad-size">300 × 600 Ad Space</span>
+                </div>
+              </div>
+            </aside>
+          </div>
 
       </section>
 
