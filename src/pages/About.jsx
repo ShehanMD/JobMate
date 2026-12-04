@@ -9,6 +9,8 @@ import {
   TrendingUp,
   ShieldCheck,
   ArrowRight,
+  UserRoundCheck,
+  Building2,
 } from "lucide-react";
 
 import "./About.css";
@@ -17,200 +19,318 @@ function About() {
   return (
     <div className="about-page">
 
-      {/* Hero Section */}
+      {/* ==============================
+          HERO SECTION
+      ============================== */}
+
       <section className="about-hero">
         <div className="about-hero-content">
+
           <span className="about-tag">
             ABOUT PATTAJOBS
           </span>
 
           <h1>
-            Connecting People With
-            <span> Better Opportunities</span>
+            Opportunities for Everyone.
+            <span> Connections That Matter.</span>
           </h1>
 
           <p>
-            PattaJobs is a Sri Lankan job platform designed
-            to connect job seekers, employers, and skilled
-            workers through accessible employment opportunities.
+            PattaJobs is a Sri Lankan online platform
+            that brings job seekers, employers, and
+            skilled workers together. We aim to make
+            finding employment opportunities and
+            connecting with the right people simpler
+            and more accessible.
           </p>
 
           <a href="/jobs" className="about-primary-btn">
-            Explore Jobs <ArrowRight size={18} />
+            Explore Opportunities
+            <ArrowRight size={18} />
           </a>
-        </div>
 
-        <div className="about-hero-visual">
-          <div className="about-illustration-card">
-            <div className="about-illustration-icon">
-              <BriefcaseBusiness size={65} />
-            </div>
-            <h3>Your Career Journey Starts Here</h3>
-            <p>
-              Discover opportunities. Build your future.
-            </p>
-            <div className="about-visual-bottom">
-              <span><Users size={17} /> Job Seekers</span>
-              <span><Handshake size={17} /> Employers</span>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Introduction */}
+
+      {/* ==============================
+          INTRODUCTION
+      ============================== */}
+
       <section className="about-intro">
+
         <div className="about-section-heading">
           <span>WHO WE ARE</span>
+
           <h2>About PattaJobs</h2>
+
           <p>
-            Making employment opportunities more accessible
-            for people across Sri Lanka.
+            A platform built around the employment
+            and skilled-service needs of Sri Lanka.
           </p>
         </div>
 
         <div className="about-intro-content">
+
           <p>
-            Finding the right job or the right person for a job
-            can be challenging. PattaJobs aims to make this
-            process easier by bringing job seekers, employers,
-            and skilled workers together on one platform.
+            Finding suitable employment or recruiting
+            the right person can take time and effort.
+            At PattaJobs, we believe these connections
+            should be easier to make. That is why we
+            created a platform where people can explore
+            job opportunities and businesses can reach
+            potential candidates.
           </p>
 
           <p>
-            Whether you are searching for your first job,
-            looking for a new career opportunity, or seeking
-            skilled workers for your business, PattaJobs aims
-            to help you take the next step.
+            But employment is not the only opportunity
+            we focus on. Many skilled individuals have
+            valuable abilities and services to offer.
+            PattaJobs also provides a space for skilled
+            workers to showcase their services and help
+            people find the right person for their needs.
           </p>
+
+          <p>
+            Whether you are looking for a job, hiring
+            employees, or offering your professional
+            skills, PattaJobs aims to bring these needs
+            together in one convenient place.
+          </p>
+
         </div>
       </section>
 
-      {/* Mission and Vision */}
+
+      {/* ==============================
+          MISSION AND VISION
+      ============================== */}
+
       <section className="about-purpose">
+
         <div className="about-purpose-card">
+
           <div className="about-purpose-icon">
             <Target size={30} />
           </div>
+
           <h3>Our Mission</h3>
+
           <p>
-            To make job opportunities and skilled-worker
-            connections more accessible through a simple
-            and user-friendly platform.
+            To make employment opportunities and
+            skilled-service connections more accessible
+            by providing a simple platform where people
+            can find opportunities and connect with
+            the right individuals.
           </p>
+
         </div>
 
+
         <div className="about-purpose-card">
+
           <div className="about-purpose-icon">
             <Eye size={30} />
           </div>
+
           <h3>Our Vision</h3>
+
           <p>
-            To become a trusted employment platform that
-            helps connect talent with opportunities across
-            Sri Lanka.
+            To grow into a recognised employment and
+            skilled-services platform in Sri Lanka,
+            helping individuals and businesses discover
+            opportunities and build meaningful connections.
           </p>
+
         </div>
+
       </section>
 
-      {/* Who We Serve */}
+
+      {/* ==============================
+          WHO WE SERVE
+      ============================== */}
+
       <section className="about-audience">
+
         <div className="about-section-heading">
-          <span>WHAT WE OFFER</span>
-          <h2>Who Can Use PattaJobs?</h2>
+
+          <span>OUR COMMUNITY</span>
+
+          <h2>Who Is PattaJobs For?</h2>
+
           <p>
-            A platform designed for different employment needs.
+            Different people have different needs.
+            Our platform brings them together.
           </p>
+
         </div>
 
+
         <div className="about-audience-grid">
+
+          {/* Job Seekers */}
+
           <div className="about-audience-card">
+
             <div className="about-audience-icon">
               <Search size={28} />
             </div>
+
             <h3>Job Seekers</h3>
+
             <p>
-              Explore available job opportunities and
-              discover positions that match your skills,
-              interests, and career goals.
+              Looking for your next career opportunity?
+              Browse available vacancies, explore
+              different industries, and find job
+              opportunities that match your interests
+              and qualifications.
             </p>
+
           </div>
 
+
+          {/* Employers */}
+
           <div className="about-audience-card">
+
             <div className="about-audience-icon">
-              <BriefcaseBusiness size={28} />
+              <Building2 size={28} />
             </div>
+
             <h3>Employers</h3>
+
             <p>
-              Share job opportunities and connect with
-              potential candidates for your organisation.
+              Looking for the right people for your
+              business? Publish job vacancies and
+              connect with individuals who may be
+              suitable for your organisation.
             </p>
+
           </div>
 
+
+          {/* Skilled Workers */}
+
           <div className="about-audience-card">
+
             <div className="about-audience-icon">
-              <Users size={28} />
+              <UserRoundCheck size={28} />
             </div>
+
             <h3>Skilled Workers</h3>
+
             <p>
-              Showcase your skills and help people discover
-              your services and professional experience.
+              Have a skill or service to offer?
+              Create a professional presence,
+              showcase your abilities, and help
+              potential customers discover your services.
             </p>
+
           </div>
+
         </div>
+
       </section>
 
-      {/* Why Choose Us */}
+
+      {/* ==============================
+          WHY CHOOSE PATTAJOBS
+      ============================== */}
+
       <section className="about-why">
+
         <div className="about-section-heading">
+
           <span>WHY PATTAJOBS</span>
-          <h2>Designed to Make Things Easier</h2>
+
+          <h2>Making Connections Easier</h2>
+
+          <p>
+            We focus on making the process of finding
+            opportunities and connecting with people
+            straightforward.
+          </p>
+
         </div>
+
 
         <div className="about-why-grid">
+
           <div className="about-why-item">
+
             <ShieldCheck size={27} />
+
             <div>
-              <h3>User-Friendly Experience</h3>
+              <h3>Simple and Accessible</h3>
+
               <p>
-                Simple navigation to help users explore
-                the platform with ease.
+                An easy-to-use platform designed to
+                help people explore job opportunities
+                and services without unnecessary complexity.
               </p>
             </div>
+
           </div>
 
+
           <div className="about-why-item">
+
             <TrendingUp size={27} />
+
             <div>
-              <h3>Career Opportunities</h3>
+              <h3>More Opportunities</h3>
+
               <p>
-                Discover employment opportunities and
-                explore different career paths.
+                Helping job seekers discover vacancies
+                and skilled workers introduce their
+                services to potential customers.
               </p>
             </div>
+
           </div>
 
+
           <div className="about-why-item">
+
             <Handshake size={27} />
+
             <div>
               <h3>Connecting People</h3>
+
               <p>
-                Bringing job seekers, employers, and
-                skilled workers together.
+                Bringing individuals, employers,
+                businesses, and skilled professionals
+                together through one platform.
               </p>
             </div>
+
           </div>
+
         </div>
+
       </section>
 
-      {/* Bottom CTA */}
+
+      {/* ==============================
+          BOTTOM CTA
+      ============================== */}
+
       <section className="about-cta">
-        <h2>Ready to Take Your Next Step?</h2>
+
+        <h2>Your Next Opportunity Starts Here.</h2>
+
         <p>
-          Start exploring opportunities with PattaJobs today.
+          Whether you are searching for a job or
+          looking to find the right people, explore
+          what PattaJobs has to offer.
         </p>
+
         <a href="/jobs">
-          Find Opportunities <ArrowRight size={18} />
+          Explore Opportunities
+          <ArrowRight size={18} />
         </a>
+
       </section>
 
     </div>

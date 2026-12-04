@@ -8,6 +8,9 @@ import {
 } from "react-router-dom";
 
 import React, { useState, useEffect } from "react";
+import About from "./pages/About";
+import Terms from "./pages/Terms";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
 
 import Preloader from "./components/Preloader";
 import VerifyEmail from "./pages/VerifyEmail";
@@ -116,8 +119,20 @@ function AppContent() {
           {/* About */}
           <Route
             path="/about"
-            element={<h1>About Page</h1>}
+            element={<About />}
           />
+
+          {/* Privacy Policy */}
+<Route
+  path="/privacy"
+  element={<PrivacyPolicy />}
+/>
+
+{/* Terms & Conditions */}
+<Route
+  path="/terms"
+  element={<Terms />}
+/>
 
           {/* Login */}
           <Route
