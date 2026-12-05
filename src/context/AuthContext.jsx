@@ -48,6 +48,38 @@ const getEmailActionSettings = () => ({
 
 
 // ======================================
+// SOCIAL PROVIDER
+// ======================================
+
+const getSocialProvider = (providerName) => {
+  if (providerName === "google") {
+    const provider = new GoogleAuthProvider();
+
+    provider.setCustomParameters({
+      prompt: "select_account",
+    });
+
+    return provider;
+  }
+
+  if (providerName === "facebook") {
+    const provider = new FacebookAuthProvider();
+
+    // Request user's email from Facebook.
+    provider.addScope("email");
+
+    provider.setCustomParameters({
+      display: "popup",
+    });
+
+    return provider;
+  }
+
+  throw new Error("UNSUPPORTED_PROVIDER");
+};
+
+
+// ======================================
 // CREATE USER PROFILE
 // ======================================
 
@@ -65,32 +97,42 @@ const createUserProfile = async (
   if (!snapshot.exists()) {
     const profile = {
       uid: user.uid,
-      name: name || user.displayName || "New User",
+
+      name:
+        name.trim() ||
+        user.displayName ||
+        "New User",
+
       email: user.email || "",
+
       photoURL: user.photoURL || "",
 
       role: role === "worker" ? "worker" : "user",
 
-      phone: phone || "",
+      phone: phone.trim() || "",
+
       location: location || "",
 
       status: "Active",
 
       totalLogins: 0,
+
       lastActive: null,
 
       createdAt: serverTimestamp(),
+
       updatedAt: serverTimestamp(),
     };
 
     await setDoc(userRef, profile);
+
   } else {
     const existingData = snapshot.data();
 
     const updates = {};
 
     if (!("phone" in existingData)) {
-      updates.phone = phone || "";
+      updates.phone = phone.trim() || "";
     }
 
     if (!("location" in existingData)) {
@@ -111,6 +153,7 @@ const createUserProfile = async (
 
     if (Object.keys(updates).length > 0) {
       updates.updatedAt = serverTimestamp();
+
       await updateDoc(userRef, updates);
     }
   }
@@ -198,20 +241,8 @@ const recordUserLogin = async (user) => {
     await batch.commit();
 
   } catch (error) {
-    console.error(
-      "Login activity tracking failed:",
-      error
-    );
+    console.error("Login activity tracking failed:", error);
   }
-};
-
-
-// ======================================
-// DELETE INCOMPLETE ACCOUNT
-// ======================================
-
-const deleteCreatedAccount = async (user) => {
-  await deleteUser(user);
 };
 
 
@@ -271,13 +302,11 @@ export function AuthProvider({ children }) {
 
       createdUser = result.user;
 
-      // Send verification email.
       await sendEmailVerification(
         result.user,
         getEmailActionSettings()
       );
 
-      // Save Firestore account profile.
       const profile = await createUserProfile(
         result.user,
         role,
@@ -292,8 +321,6 @@ export function AuthProvider({ children }) {
 
       profileCreated = true;
 
-      // Keep user signed in temporarily.
-      // ProtectedRoute will restrict unverified access.
       setCurrentUser(result.user);
       setUserData(profile);
       setIsAdmin(false);
@@ -308,7 +335,8 @@ export function AuthProvider({ children }) {
         auth.currentUser?.uid === createdUser.uid
       ) {
         try {
-          await deleteCreatedAccount(createdUser);
+          await deleteUser(createdUser);
+
         } catch (deleteError) {
           console.error(
             "Unable to remove incomplete account:",
@@ -335,7 +363,7 @@ export function AuthProvider({ children }) {
 
 
   // ======================================
-  // EMAIL LOGIN
+  // EMAIL / PASSWORD LOGIN
   // ======================================
 
   const login = async (email, password) => {
@@ -355,7 +383,6 @@ export function AuthProvider({ children }) {
       const verified =
         account.isAdmin || result.user.emailVerified;
 
-      // Record login only after verification.
       if (!account.isAdmin && verified) {
         await recordUserLogin(result.user);
       }
@@ -386,26 +413,25 @@ export function AuthProvider({ children }) {
   // GOOGLE / FACEBOOK REGISTRATION
   // ======================================
 
-  const socialRegister = async (providerName, role) => {
-    let provider;
-
-    if (providerName === "google") {
-      provider = new GoogleAuthProvider();
-    } else if (providerName === "facebook") {
-      provider = new FacebookAuthProvider();
-    } else {
-      throw new Error("Unsupported registration provider.");
-    }
+  const socialRegister = async (
+    providerName,
+    role,
+    profileDetails = {}
+  ) => {
+    const provider = getSocialProvider(providerName);
 
     authActionInProgress.current = true;
 
     try {
       const result = await signInWithPopup(auth, provider);
-      if (!result.user.email) {
+
+      const user = result.user;
+
+      if (!user.email) {
         throw new Error("SOCIAL_EMAIL_REQUIRED");
       }
 
-      const userRef = doc(db, "users", result.user.uid);
+      const userRef = doc(db, "users", user.uid);
 
       const snapshot = await getDoc(userRef);
 
@@ -413,32 +439,33 @@ export function AuthProvider({ children }) {
         throw new Error("ACCOUNT_ALREADY_REGISTERED");
       }
 
-      // Send verification email if the social provider
-      // has not already verified the email.
-      if (result.user.email && !result.user.emailVerified) {
+      // Send verification email if the provider
+      // has not verified the email address.
+      if (!user.emailVerified) {
         await sendEmailVerification(
-          result.user,
+          user,
           getEmailActionSettings()
         );
       }
 
       const profile = await createUserProfile(
-        result.user,
-        role
+        user,
+        role,
+        profileDetails.name || user.displayName || "",
+        profileDetails.phone || "",
+        profileDetails.location || ""
       );
 
       if (!profile) {
         throw new Error("PROFILE_CREATION_FAILED");
       }
 
-      const verified = result.user.emailVerified;
-
-      setCurrentUser(result.user);
+      setCurrentUser(user);
       setUserData(profile);
       setIsAdmin(false);
-      setEmailVerified(verified);
+      setEmailVerified(user.emailVerified);
 
-      return result.user;
+      return user;
 
     } catch (error) {
       if (auth.currentUser) {
@@ -460,15 +487,7 @@ export function AuthProvider({ children }) {
   // ======================================
 
   const socialLogin = async (providerName) => {
-    let provider;
-
-    if (providerName === "google") {
-      provider = new GoogleAuthProvider();
-    } else if (providerName === "facebook") {
-      provider = new FacebookAuthProvider();
-    } else {
-      throw new Error("Unsupported login provider.");
-    }
+    const provider = getSocialProvider(providerName);
 
     authActionInProgress.current = true;
 
@@ -544,7 +563,7 @@ export function AuthProvider({ children }) {
 
 
   // ======================================
-  // CHECK EMAIL VERIFICATION
+  // REFRESH EMAIL VERIFICATION
   // ======================================
 
   const refreshEmailVerification = async () => {
@@ -554,10 +573,9 @@ export function AuthProvider({ children }) {
       throw new Error("LOGIN_REQUIRED");
     }
 
-    // Get the latest verification status from Firebase.
     await reload(user);
 
-    // Refresh token claims for Firestore security rules.
+    // Refresh Firebase ID token claims.
     await getIdToken(user, true);
 
     const verified = user.emailVerified;
@@ -594,7 +612,7 @@ export function AuthProvider({ children }) {
 
 
   // ======================================
-  // AUTHENTICATION STATE LISTENER
+  // AUTH STATE LISTENER
   // ======================================
 
   useEffect(() => {
@@ -612,15 +630,13 @@ export function AuthProvider({ children }) {
             return;
           }
 
-          // Refresh latest Firebase account information.
           await reload(user);
 
           const account = await getAccountDetails(user);
 
           const verified =
             account.isAdmin ||
-            user.emailVerified ||
-            !user.email;
+            Boolean(user.email && user.emailVerified);
 
           setCurrentUser(user);
           setUserData(account.profile);
@@ -659,23 +675,24 @@ export function AuthProvider({ children }) {
   // CONTEXT VALUES
   // ======================================
 
-const value = {
-  currentUser,
-  userData,
-  isAdmin,
-  loading,
+  const value = {
+    currentUser,
+    userData,
+    isAdmin,
+    loading,
+    emailVerified,
 
-  emailVerified,
+    register,
+    login,
 
-  register,
-  login,
-  socialRegister,
-  socialLogin,
-  logout,
+    socialRegister,
+    socialLogin,
 
-  resendVerificationEmail,
-  refreshEmailVerification,
-};
+    logout,
+
+    resendVerificationEmail,
+    refreshEmailVerification,
+  };
 
   return (
     <AuthContext.Provider value={value}>

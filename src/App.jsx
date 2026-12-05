@@ -7,10 +7,10 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import About from "./pages/About";
 import Terms from "./pages/Terms";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
+import PrivacyPolicy from "./pages/DataProtection";
 
 import Preloader from "./components/Preloader";
 import VerifyEmail from "./pages/VerifyEmail";

@@ -2,7 +2,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ShieldCheck, LockKeyhole, ArrowLeft } from "lucide-react";
-import "./PrivacyPolicy.css";
+import "./DataProtection.css";
 
 function PrivacyPolicy() {
   return (
