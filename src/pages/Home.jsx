@@ -18,6 +18,7 @@ import {
   Building2,
   Wallet,
 } from "lucide-react";
+import SeasonThemes from "../components/SeasonThemes";
 
 import { usePublicJobs } from "../context/PublicJobsContext";
 import { isJobExpired } from "../services/jobService";
@@ -158,6 +159,7 @@ const workerCategories = [
     icon: HardHat,
   },
 ];
+
 
 /* =========================================
    JOB DATE HELPERS
@@ -308,6 +310,10 @@ function Home() {
 
   return (
     <main className="home-page">
+
+      {/* WINTER SNOWFALL ANIMATION */}
+      <SeasonThemes theme="snow" count={45} />
+
       {/* HERO SECTION */}
 
       <section className="hero-section">
@@ -572,6 +578,7 @@ function Home() {
           </div>
         </div>
       </section>
+
     </main>
   );
 }
