@@ -9,7 +9,7 @@ import {
 import SEO from "./components/SEO";
 import React, { useState, useEffect } from "react";
 
-import { useState, useEffect } from "react";
+
 import About from "./pages/About";
 import Terms from "./pages/Terms";
 import PrivacyPolicy from "./pages/DataProtection";
