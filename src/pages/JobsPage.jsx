@@ -1,3 +1,4 @@
+
 import React, {
   useMemo,
   useState,
@@ -7,6 +8,7 @@ import React, {
 
 import {
   useSearchParams,
+  useNavigate,
 } from "react-router-dom";
 
 import {
@@ -21,7 +23,6 @@ import {
   Building2,
   Wallet,
   CalendarDays,
-  Tag,
   X,
   SlidersHorizontal,
   Clock,
@@ -120,6 +121,10 @@ const cardVariants = {
   },
 };
 
+// ========================================
+// CATEGORY ICON MAP
+// ========================================
+
 const CATEGORY_ICON_MAP = {
   "IT-Sware/DB/QA/Web/Graphics/GIS": Laptop,
   "IT-HWare/Networks/Systems": Wrench,
@@ -156,21 +161,42 @@ const CATEGORY_ICON_MAP = {
 
 const JOB_CATEGORIES = Object.keys(CATEGORY_ICON_MAP);
 
-const clean = (v) =>
-  String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+// ========================================
+// NORMALIZE TEXT
+// ========================================
+
+const clean = (value) =>
+  String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 const isMatch = (a, b) =>
   clean(a) === clean(b) ||
-  clean(b).split(" ").some((w) => w.length > 2 && clean(a).includes(w));
+  clean(b)
+    .split(" ")
+    .some(
+      (word) =>
+        word.length > 2 &&
+        clean(a).includes(word)
+    );
+
+// ========================================
+// CATEGORY ICON
+// ========================================
 
 function getCategoryIcon(categoryName) {
-  const key = JOB_CATEGORIES.find((k) => isMatch(categoryName, k));
-  return key ? CATEGORY_ICON_MAP[key] : Briefcase;
+  const key = JOB_CATEGORIES.find(
+    (category) => isMatch(categoryName, category)
+  );
+
+  return key
+    ? CATEGORY_ICON_MAP[key]
+    : Briefcase;
 }
 
 // ========================================
 // JOB TYPES
-// Must match CreateJob.jsx
 // ========================================
 
 const JOB_TYPES = [
@@ -192,15 +218,20 @@ function getDate(value) {
 
   if (typeof value.toDate === "function") {
     date = value.toDate();
+
   } else if (value instanceof Date) {
     date = value;
+
   } else if (
     typeof value === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(value)
   ) {
-    const [year, month, day] = value.split("-").map(Number);
+    const [year, month, day] = value
+      .split("-")
+      .map(Number);
 
     date = new Date(year, month - 1, day);
+
   } else {
     date = new Date(value);
   }
@@ -211,7 +242,7 @@ function getDate(value) {
 }
 
 // ========================================
-// FORMAT DEADLINE
+// FORMAT DATE
 // ========================================
 
 function formatDate(value) {
@@ -255,17 +286,23 @@ function formatPostedAgo(value) {
   }
 
   if (hours < 24) {
-    return `Posted ${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+    return `Posted ${hours} ${
+      hours === 1 ? "hour" : "hours"
+    } ago`;
   }
 
   if (days < 7) {
-    return `Posted ${days} ${days === 1 ? "day" : "days"} ago`;
+    return `Posted ${days} ${
+      days === 1 ? "day" : "days"
+    } ago`;
   }
 
   if (days < 30) {
     const weeks = Math.floor(days / 7);
 
-    return `Posted ${weeks} ${weeks === 1 ? "week" : "weeks"} ago`;
+    return `Posted ${weeks} ${
+      weeks === 1 ? "week" : "weeks"
+    } ago`;
   }
 
   return `Posted ${formatDate(value)}`;
@@ -279,7 +316,8 @@ function getValidJobType(value) {
   if (!value) return "All";
 
   const matchedType = JOB_TYPES.find(
-    (type) => type.toLowerCase() === value.toLowerCase()
+    (type) =>
+      type.toLowerCase() === value.toLowerCase()
   );
 
   return matchedType || "All";
@@ -289,7 +327,8 @@ function getValidJobCategory(value) {
   if (!value) return "All";
 
   const matchedCategory = JOB_CATEGORIES.find(
-    (category) => category.toLowerCase() === value.toLowerCase()
+    (category) =>
+      category.toLowerCase() === value.toLowerCase()
   );
 
   return matchedCategory || "All";
@@ -320,7 +359,13 @@ function CompanyLogo({ job }) {
   }
 
   const CategoryIcon = getCategoryIcon(job.category);
-  return <CategoryIcon size={21} strokeWidth={1.9} />;
+
+  return (
+    <CategoryIcon
+      size={21}
+      strokeWidth={1.9}
+    />
+  );
 }
 
 // ========================================
@@ -442,21 +487,40 @@ function MultiSelectDropdown({
   onChange,
 }) {
   const [open, setOpen] = useState(false);
+
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+    const handleClickOutside = (event) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target)
+      ) {
         setOpen(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+    };
   }, []);
 
   const toggleOption = (option) => {
     if (selected.includes(option)) {
-      onChange(selected.filter((item) => item !== option));
+      onChange(
+        selected.filter(
+          (item) => item !== option
+        )
+      );
+
     } else {
       onChange([...selected, option]);
     }
@@ -466,25 +530,42 @@ function MultiSelectDropdown({
     selected.length === 0
       ? label
       : selected.length === 1
-      ? selected[0]
-      : `${selected.length} Selected`;
+        ? selected[0]
+        : `${selected.length} Selected`;
 
   return (
-    <div className="jobs-multiselect" ref={dropdownRef}>
+    <div
+      className="jobs-multiselect"
+      ref={dropdownRef}
+    >
+
       <button
         type="button"
-        className={`jobs-multiselect-trigger ${open ? "is-open" : ""} ${
+        className={`jobs-multiselect-trigger ${
+          open ? "is-open" : ""
+        } ${
           selected.length > 0 ? "has-selection" : ""
         }`}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => setOpen((previous) => !previous)}
       >
-        <span className="jobs-multiselect-text">{buttonText}</span>
-        <ChevronDown size={15} className="jobs-multiselect-arrow" />
+
+        <span className="jobs-multiselect-text">
+          {buttonText}
+        </span>
+
+        <ChevronDown
+          size={15}
+          className="jobs-multiselect-arrow"
+        />
+
       </button>
 
       {open && (
+
         <div className="jobs-multiselect-menu">
+
           {selected.length > 0 && (
+
             <button
               type="button"
               className="jobs-multiselect-clear"
@@ -492,11 +573,14 @@ function MultiSelectDropdown({
             >
               Clear selection ({selected.length})
             </button>
+
           )}
 
           <div className="jobs-multiselect-list">
+
             {options.map((option) => {
               const isChecked = selected.includes(option);
+
               return (
                 <button
                   type="button"
@@ -506,16 +590,30 @@ function MultiSelectDropdown({
                   }`}
                   onClick={() => toggleOption(option)}
                 >
+
                   <span className="jobs-multiselect-box">
-                    {isChecked && <Check size={12} strokeWidth={3} />}
+                    {isChecked && (
+                      <Check
+                        size={12}
+                        strokeWidth={3}
+                      />
+                    )}
                   </span>
-                  <span className="jobs-multiselect-label">{option}</span>
+
+                  <span className="jobs-multiselect-label">
+                    {option}
+                  </span>
+
                 </button>
               );
             })}
+
           </div>
+
         </div>
+
       )}
+
     </div>
   );
 }
@@ -527,57 +625,99 @@ function MultiSelectDropdown({
 function JobsPage() {
   const { jobs, loading, error } = usePublicJobs();
 
-  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  const [searchParams, setSearchParams] =
+    useSearchParams();
 
   // ========================================
   // FILTER STATES
-  // Initialize from URL parameters
   // ========================================
 
   const [searchTerm, setSearchTerm] = useState("");
 
-  const [categoryFilter, setCategoryFilter] = useState(() => {
-    const val = getValidJobCategory(searchParams.get("category"));
-    return val !== "All" ? [val] : [];
-  });
+  const [categoryFilter, setCategoryFilter] =
+    useState(() => {
+      const value = getValidJobCategory(
+        searchParams.get("category")
+      );
 
-  const [typeFilter, setTypeFilter] = useState(() => {
-    const val = getValidJobType(searchParams.get("type"));
-    return val !== "All" ? [val] : [];
-  });
+      return value !== "All" ? [value] : [];
+    });
+
+  const [typeFilter, setTypeFilter] =
+    useState(() => {
+      const value = getValidJobType(
+        searchParams.get("type")
+      );
+
+      return value !== "All" ? [value] : [];
+    });
 
   const [locationFilter, setLocationFilter] = useState([]);
 
-  const [selectedJob, setSelectedJob] = useState(null);
   const [dateCheck, setDateCheck] = useState(Date.now());
 
   // ========================================
   // SYNC FILTERS WITH URL
-  // Supports direct links and browser navigation
   // ========================================
 
   useEffect(() => {
-    const urlType = getValidJobType(searchParams.get("type"));
-    const urlCategory = getValidJobCategory(searchParams.get("category"));
+    const urlType = getValidJobType(
+      searchParams.get("type")
+    );
 
-    if (urlType !== "All") setTypeFilter([urlType]);
-    if (urlCategory !== "All") setCategoryFilter([urlCategory]);
+    const urlCategory = getValidJobCategory(
+      searchParams.get("category")
+    );
+
+    setTypeFilter(
+      urlType !== "All" ? [urlType] : []
+    );
+
+    setCategoryFilter(
+      urlCategory !== "All" ? [urlCategory] : []
+    );
   }, [searchParams]);
+
+  // ========================================
+  // HANDLE CATEGORY CHANGE
+  // ========================================
 
   const handleCategoryChange = (newValues) => {
     setCategoryFilter(newValues);
+
     const params = new URLSearchParams(searchParams);
-    if (newValues.length === 1) params.set("category", newValues[0]);
-    else params.delete("category");
-    setSearchParams(params, { replace: true });
+
+    if (newValues.length === 1) {
+      params.set("category", newValues[0]);
+    } else {
+      params.delete("category");
+    }
+
+    setSearchParams(params, {
+      replace: true,
+    });
   };
+
+  // ========================================
+  // HANDLE JOB TYPE CHANGE
+  // ========================================
 
   const handleTypeChange = (newValues) => {
     setTypeFilter(newValues);
+
     const params = new URLSearchParams(searchParams);
-    if (newValues.length === 1) params.set("type", newValues[0]);
-    else params.delete("type");
-    setSearchParams(params, { replace: true });
+
+    if (newValues.length === 1) {
+      params.set("type", newValues[0]);
+    } else {
+      params.delete("type");
+    }
+
+    setSearchParams(params, {
+      replace: true,
+    });
   };
 
   // ========================================
@@ -627,30 +767,47 @@ function JobsPage() {
         .trim()
         .toLowerCase();
 
+      // Include SEO keywords in public search.
+      const keywordText = Array.isArray(job.keywords)
+        ? job.keywords.join(" ")
+        : String(job.keywords || "");
+
+      const searchableFields = [
+        job.title,
+        job.company,
+        job.location,
+        job.category,
+        job.description,
+        job.requirements,
+        keywordText,
+      ];
+
       const matchesSearch =
-        String(job.title || "")
-          .toLowerCase()
-          .includes(search) ||
-
-        String(job.company || "")
-          .toLowerCase()
-          .includes(search) ||
-
-        String(job.location || "")
-          .toLowerCase()
-          .includes(search);
+        !search ||
+        searchableFields.some((field) =>
+          String(field || "")
+            .toLowerCase()
+            .includes(search)
+        );
 
       const matchesCategory =
         !categoryFilter.length ||
-        categoryFilter.some((c) => isMatch(job.category, c));
+        categoryFilter.some((category) =>
+          isMatch(job.category, category)
+        );
 
       const matchesType =
         !typeFilter.length ||
-        typeFilter.some((t) => clean(job.type) === clean(t));
+        typeFilter.some(
+          (type) => clean(job.type) === clean(type)
+        );
 
       const matchesLocation =
         !locationFilter.length ||
-        locationFilter.some((l) => clean(job.location) === clean(l));
+        locationFilter.some(
+          (location) =>
+            clean(job.location) === clean(location)
+        );
 
       return (
         matchesSearch &&
@@ -678,7 +835,10 @@ function JobsPage() {
     setCategoryFilter([]);
     setTypeFilter([]);
     setLocationFilter([]);
-    setSearchParams({}, { replace: true });
+
+    setSearchParams({}, {
+      replace: true,
+    });
   };
 
   const hasActiveFilters =
@@ -688,19 +848,16 @@ function JobsPage() {
     locationFilter.length > 0;
 
   // ========================================
-  // OPEN JOB DETAILS
+  // OPEN INDIVIDUAL JOB DETAILS PAGE
   // ========================================
 
   const handleViewDetails = (job) => {
-    setSelectedJob(job);
-  };
+    if (!job?.id) {
+      console.error("Job ID is missing:", job);
+      return;
+    }
 
-  // ========================================
-  // CLOSE JOB DETAILS
-  // ========================================
-
-  const closeJobDetails = () => {
-    setSelectedJob(null);
+    navigate(`/jobs/${job.id}`);
   };
 
   // ========================================
@@ -797,6 +954,7 @@ function JobsPage() {
           <div className="jobs-filter-heading">
 
             <div>
+
               <span className="jobs-filter-eyebrow">
                 JOB SEARCH
               </span>
@@ -806,6 +964,7 @@ function JobsPage() {
               <p>
                 Search and filter jobs to find your perfect match.
               </p>
+
             </div>
 
             <div className="jobs-filter-heading-icon">
@@ -824,14 +983,18 @@ function JobsPage() {
 
               <input
                 type="text"
-                placeholder="Search job title or company..."
+                placeholder="Search jobs, company, district or keywords..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(event) =>
+                  setSearchTerm(event.target.value)
+                }
+                aria-label="Search jobs"
               />
 
             </div>
 
             {/* CATEGORY */}
+
             <MultiSelectDropdown
               label="All Categories"
               options={JOB_CATEGORIES}
@@ -840,6 +1003,7 @@ function JobsPage() {
             />
 
             {/* JOB TYPE */}
+
             <MultiSelectDropdown
               label="All Job Types"
               options={JOB_TYPES}
@@ -848,6 +1012,7 @@ function JobsPage() {
             />
 
             {/* LOCATION */}
+
             <MultiSelectDropdown
               label="All Districts"
               options={locations}
@@ -892,21 +1057,30 @@ function JobsPage() {
                 Active filters:
               </span>
 
-              {categoryFilter.map((cat) => (
-                <span key={cat} className="jobs-filter-tag">
-                  {cat}
+              {categoryFilter.map((category) => (
+                <span
+                  key={category}
+                  className="jobs-filter-tag"
+                >
+                  {category}
                 </span>
               ))}
 
               {typeFilter.map((type) => (
-                <span key={type} className="jobs-filter-tag">
+                <span
+                  key={type}
+                  className="jobs-filter-tag"
+                >
                   {type}
                 </span>
               ))}
 
-              {locationFilter.map((loc) => (
-                <span key={loc} className="jobs-filter-tag">
-                  {loc}
+              {locationFilter.map((location) => (
+                <span
+                  key={location}
+                  className="jobs-filter-tag"
+                >
+                  {location}
                 </span>
               ))}
 
@@ -970,12 +1144,15 @@ function JobsPage() {
 
         </motion.div>
 
+        {/* ==================================
+            JOBS CONTENT
+        ================================== */}
+
         <div className="jobs-content-layout">
+
           <div className="jobs-list-column">
 
-            {/* ==================================
-                LOADING
-            ================================== */}
+            {/* LOADING */}
 
             {loading && (
 
@@ -993,9 +1170,7 @@ function JobsPage() {
 
             )}
 
-            {/* ==================================
-                ERROR
-            ================================== */}
+            {/* ERROR */}
 
             {!loading && error && (
 
@@ -1021,9 +1196,7 @@ function JobsPage() {
 
             )}
 
-            {/* ==================================
-                JOB CARDS
-            ================================== */}
+            {/* JOB CARDS */}
 
             {!loading &&
               !error &&
@@ -1054,9 +1227,7 @@ function JobsPage() {
 
               )}
 
-            {/* ==================================
-                EMPTY STATE
-            ================================== */}
+            {/* EMPTY STATE */}
 
             {!loading &&
               !error &&
@@ -1103,236 +1274,42 @@ function JobsPage() {
 
           </div>
 
-          <aside className="jobs-ad-sidebar" aria-label="Advertisement">
+          {/* ADVERTISEMENT SIDEBAR */}
+
+          <aside
+            className="jobs-ad-sidebar"
+            aria-label="Advertisement"
+          >
+
             <div className="jobs-ad-banner">
-              <span className="jobs-ad-badge">SPONSORED</span>
+
+              <span className="jobs-ad-badge">
+                SPONSORED
+              </span>
+
               <div className="jobs-ad-slot">
-                <p className="jobs-ad-title">Advertise on PattaJobs</p>
+
+                <p className="jobs-ad-title">
+                  Advertise on PattaJobs
+                </p>
+
                 <p className="jobs-ad-sub">
                   Reach thousands of job seekers &amp; skilled workers across Sri Lanka.
                 </p>
-                <span className="jobs-ad-size">300 × 600 Ad Space</span>
+
+                <span className="jobs-ad-size">
+                  300 × 600 Ad Space
+                </span>
+
               </div>
+
             </div>
+
           </aside>
+
         </div>
 
       </section>
-
-      {/* ==================================
-          JOB DETAILS MODAL
-      ================================== */}
-
-      <AnimatePresence>
-
-        {selectedJob && (
-
-          <motion.div
-            className="public-job-modal-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeJobDetails}
-          >
-
-            <motion.div
-              className="public-job-modal"
-              initial={{
-                opacity: 0,
-                scale: 0.94,
-                y: 25,
-              }}
-              animate={{
-                opacity: 1,
-                scale: 1,
-                y: 0,
-              }}
-              exit={{
-                opacity: 0,
-                scale: 0.96,
-                y: 15,
-              }}
-              transition={{
-                type: "spring",
-                stiffness: 260,
-                damping: 25,
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-
-              {/* MODAL HEADER */}
-
-              <div className="public-job-modal-header">
-
-                <div>
-
-                  <span className="public-job-modal-label">
-                    JOB OPPORTUNITY
-                  </span>
-
-                  <h2>
-                    {selectedJob.title || "Untitled Job"}
-                  </h2>
-
-                  <p>
-                    <Building2 size={15} />
-
-                    {selectedJob.company || "Company not specified"}
-                  </p>
-
-                </div>
-
-                <button
-                  type="button"
-                  onClick={closeJobDetails}
-                  aria-label="Close job details"
-                >
-                  <X size={21} />
-                </button>
-
-              </div>
-
-              {/* JOB DETAILS IMAGE */}
-
-              {(selectedJob.imageUrl || selectedJob.detailsImageUrl) && (
-                <div className="public-job-detail-image">
-                  <img
-                    src={
-                      selectedJob.imageUrl ||
-                      selectedJob.detailsImageUrl
-                    }
-                    alt={`${selectedJob.title || "Job"} details`}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
-                </div>
-              )}
-
-              {/* MODAL CONTENT */}
-
-              <div className="public-job-modal-content">
-
-                <div className="public-job-detail-grid">
-
-                  <div>
-                    <span>
-                      <MapPin size={15} />
-                      Location
-                    </span>
-
-                    <strong>
-                      {selectedJob.location || "Not specified"}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>
-                      <BriefcaseBusiness size={15} />
-                      Job Type
-                    </span>
-
-                    <strong>
-                      {selectedJob.type || "Not specified"}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>
-                      <Tag size={15} />
-                      Category
-                    </span>
-
-                    <strong>
-                      {selectedJob.category || "Other"}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>
-                      <Wallet size={15} />
-                      Salary
-                    </span>
-
-                    <strong>
-                      {selectedJob.salary || "Negotiable"}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>
-                      <CalendarDays size={15} />
-                      Application Deadline
-                    </span>
-
-                    <strong>
-                      {formatDate(selectedJob.deadline)}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <span>
-                      <Clock size={15} />
-                      Posted
-                    </span>
-
-                    <strong>
-                      {formatPostedAgo(selectedJob.createdAt)}
-                    </strong>
-                  </div>
-
-                </div>
-
-                {/* DESCRIPTION */}
-
-                <div className="public-job-detail-section">
-
-                  <h3>Job Description</h3>
-
-                  <p>
-                    {selectedJob.description ||
-                      "No description provided."}
-                  </p>
-
-                </div>
-
-                {/* REQUIREMENTS */}
-
-                <div className="public-job-detail-section">
-
-                  <h3>Requirements</h3>
-
-                  <p>
-                    {selectedJob.requirements ||
-                      "No requirements specified."}
-                  </p>
-
-                </div>
-
-              </div>
-
-              {/* MODAL FOOTER */}
-
-              <div className="public-job-modal-footer">
-
-                <button
-                  type="button"
-                  className="public-job-modal-close"
-                  onClick={closeJobDetails}
-                >
-                  Close
-                </button>
-
-              </div>
-
-            </motion.div>
-
-          </motion.div>
-
-        )}
-
-      </AnimatePresence>
 
     </motion.main>
   );

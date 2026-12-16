@@ -16,7 +16,27 @@ import { auth, db } from "../firebase/firebase";
 const jobsCollection = collection(db, "jobs");
 
 // ========================================
+// NORMALIZE JOB KEYWORDS
+// ========================================
+
+const normalizeKeywords = (keywords) => {
+  const items = Array.isArray(keywords)
+    ? keywords
+    : String(keywords || "").split(",");
+
+  return [
+    ...new Set(
+      items
+        .map((item) => String(item || "").trim())
+        .filter(Boolean)
+        .slice(0, 10)
+    ),
+  ];
+};
+
+// ========================================
 // SRI LANKA DATE
+// YYYY-MM-DD FORMAT
 // ========================================
 
 export const getTodayColomboDate = () => {
@@ -40,7 +60,7 @@ export const getTodayColomboDate = () => {
 
 export const isJobExpired = (job) => {
   return (
-    Boolean(job.deadline) &&
+    Boolean(job?.deadline) &&
     job.deadline < getTodayColomboDate()
   );
 };
@@ -50,11 +70,14 @@ export const isJobExpired = (job) => {
 // ========================================
 
 export const getJobDisplayStatus = (job) => {
-  if (job.status === "Active" && isJobExpired(job)) {
+  if (
+    job?.status === "Active" &&
+    isJobExpired(job)
+  ) {
     return "Expired";
   }
 
-  return job.status || "Draft";
+  return job?.status || "Draft";
 };
 
 // ========================================
@@ -80,43 +103,134 @@ const sortJobs = (jobs) => {
 // ========================================
 
 export const createJob = async (formData, status) => {
+
   const newJob = {
-    title: formData.title.trim(),
-    company: formData.company.trim(),
-    location: formData.location,
-    type: formData.type,
-    salary: formData.salary.trim(),
-    category: formData.category,
-    description: formData.description.trim(),
-    requirements: formData.requirements.trim(),
+    // BASIC JOB DETAILS
+
+    title: String(formData.title || "").trim(),
+
+    company: String(formData.company || "").trim(),
+
+    location: String(formData.location || "").trim(),
+
+    type: String(formData.type || "").trim(),
+
+    salary: String(formData.salary || "").trim(),
+
+    category: String(formData.category || "").trim(),
+
+    description: String(
+      formData.description || ""
+    ).trim(),
+
+    requirements: String(
+      formData.requirements || ""
+    ).trim(),
+
     deadline: formData.deadline || null,
 
-    // Cloudinary image URL
-    imageUrl: formData.imageUrl || "",
+    // ====================================
+    // JOB IMAGE
+    // ====================================
+
+    imageUrl: String(
+      formData.imageUrl || ""
+    ).trim(),
+
+    // ====================================
+    // SEO INFORMATION
+    // ====================================
+
+    keywords: normalizeKeywords(
+      formData.keywords
+    ),
+
+    seoTitle: String(
+      formData.seoTitle || ""
+    ).trim(),
+
+    seoDescription: String(
+      formData.seoDescription || ""
+    ).trim(),
+
+    // ====================================
+    // JOB STATUS
+    // ====================================
 
     status,
 
+    // ====================================
+    // ADMIN INFORMATION
+    // ====================================
+
     createdBy: auth.currentUser?.uid || null,
+
+    // ====================================
+    // TIMESTAMPS
+    // ====================================
+
     createdAt: serverTimestamp(),
+
     updatedAt: serverTimestamp(),
   };
 
-  const docRef = await addDoc(jobsCollection, newJob);
+  const docRef = await addDoc(
+    jobsCollection,
+    newJob
+  );
 
   return docRef.id;
 };
 
 // ========================================
-// UPDATE JOB
+// UPDATE EXISTING JOB
 // ========================================
 
-export const updateJob = async (jobId, updatedData) => {
+export const updateJob = async (
+  jobId,
+  updatedData
+) => {
+
   const jobRef = doc(db, "jobs", jobId);
 
-  await updateDoc(jobRef, {
+  const updates = {
     ...updatedData,
+
     updatedAt: serverTimestamp(),
-  });
+  };
+
+  // Normalize keywords if supplied.
+  if ("keywords" in updatedData) {
+    updates.keywords = normalizeKeywords(
+      updatedData.keywords
+    );
+  }
+
+  // Clean SEO title.
+  if ("seoTitle" in updatedData) {
+    updates.seoTitle = String(
+      updatedData.seoTitle || ""
+    ).trim();
+  }
+
+  // Clean SEO description.
+  if ("seoDescription" in updatedData) {
+    updates.seoDescription = String(
+      updatedData.seoDescription || ""
+    ).trim();
+  }
+
+  // Clean image URL.
+  if ("imageUrl" in updatedData) {
+    updates.imageUrl = String(
+      updatedData.imageUrl || ""
+    ).trim();
+  }
+
+  await updateDoc(
+    jobRef,
+    updates
+  );
 };
 
 // ========================================
@@ -124,7 +238,12 @@ export const updateJob = async (jobId, updatedData) => {
 // ========================================
 
 export const deleteJob = async (jobId) => {
-  const jobRef = doc(db, "jobs", jobId);
+
+  const jobRef = doc(
+    db,
+    "jobs",
+    jobId
+  );
 
   await deleteDoc(jobRef);
 };
@@ -133,9 +252,14 @@ export const deleteJob = async (jobId) => {
 // ADMIN: SUBSCRIBE TO ALL JOBS
 // ========================================
 
-export const subscribeToAllJobs = (callback, onError) => {
+export const subscribeToAllJobs = (
+  callback,
+  onError
+) => {
+
   return onSnapshot(
     jobsCollection,
+
     (snapshot) => {
       const jobs = snapshot.docs.map((item) => ({
         id: item.id,
@@ -144,15 +268,20 @@ export const subscribeToAllJobs = (callback, onError) => {
 
       callback(sortJobs(jobs));
     },
+
     onError
   );
 };
 
 // ========================================
-// PUBLIC WEBSITE: SUBSCRIBE TO ACTIVE JOBS
+// PUBLIC: SUBSCRIBE TO ACTIVE JOBS
 // ========================================
 
-export const subscribeToPublicJobs = (callback, onError) => {
+export const subscribeToPublicJobs = (
+  callback,
+  onError
+) => {
+
   const activeJobsQuery = query(
     jobsCollection,
     where("status", "==", "Active")
@@ -160,6 +289,7 @@ export const subscribeToPublicJobs = (callback, onError) => {
 
   return onSnapshot(
     activeJobsQuery,
+
     (snapshot) => {
       const jobs = snapshot.docs.map((item) => ({
         id: item.id,
@@ -168,17 +298,24 @@ export const subscribeToPublicJobs = (callback, onError) => {
 
       callback(sortJobs(jobs));
     },
+
     onError
   );
 };
 
 // ========================================
-// SUBSCRIBE TO SINGLE JOB
+// SUBSCRIBE TO A SINGLE JOB
 // ========================================
 
-export const subscribeToJob = (jobId, callback, onError) => {
+export const subscribeToJob = (
+  jobId,
+  callback,
+  onError
+) => {
+
   return onSnapshot(
     doc(db, "jobs", jobId),
+
     (snapshot) => {
       callback(
         snapshot.exists()
@@ -189,6 +326,7 @@ export const subscribeToJob = (jobId, callback, onError) => {
           : null
       );
     },
+
     onError
   );
 };

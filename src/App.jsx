@@ -48,6 +48,7 @@ import CreateJob from "./pages/admin/CreateJob";
 import ManageUsers from "./pages/admin/ManageUsers";
 import ManageWorkers from "./pages/admin/ManageWorkers";
 import WorkerProfile from "./pages/admin/WorkerProfile";
+import PublicJobDetails from "./pages/PublicJobDetails";
 
 import "./App.css";
 
@@ -104,6 +105,12 @@ function AppContent() {
             element={<JobsPage />}
           />
 
+          {/* Public Individual Job Details */}
+          <Route
+            path="/jobs/:id"
+            element={<PublicJobDetails />}
+          />
+
           {/* Public Skilled Workers Page */}
           <Route
             path="/workers"
@@ -123,16 +130,16 @@ function AppContent() {
           />
 
           {/* Privacy Policy */}
-<Route
-  path="/privacy"
-  element={<PrivacyPolicy />}
-/>
+          <Route
+            path="/privacy"
+            element={<PrivacyPolicy />}
+          />
 
-{/* Terms & Conditions */}
-<Route
-  path="/terms"
-  element={<Terms />}
-/>
+          {/* Terms & Conditions */}
+          <Route
+            path="/terms"
+            element={<Terms />}
+          />
 
           {/* Login */}
           <Route
