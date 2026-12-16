@@ -170,7 +170,7 @@ function Register() {
   const getDashboardPath = (selectedRole = role) => {
     return selectedRole === "worker"
       ? "/worker-dashboard"
-      : "/dashboard";
+      : "/jobs";
   };
 
 
