@@ -6,6 +6,8 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
+import SEO from "./components/SEO";
+import React, { useState, useEffect } from "react";
 
 import { useState, useEffect } from "react";
 import About from "./pages/About";
@@ -72,6 +74,9 @@ function AppContent() {
   const isAdminPage = location.pathname.startsWith("/admin");
 
   return (
+
+    <>
+    <SEO />
     <div
       style={{
         display: "flex",
@@ -309,6 +314,7 @@ function AppContent() {
       {!isAdminPage && <Footer />}
 
     </div>
+    </>
   );
 }
 
