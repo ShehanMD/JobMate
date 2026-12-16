@@ -1,0 +1,723 @@
+
+import React, { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+
+import {
+  ArrowLeft,
+  BriefcaseBusiness,
+  MapPin,
+  Building2,
+  Clock,
+  Wallet,
+  Tag,
+  CalendarDays,
+  FileText,
+  ClipboardList,
+  Share2,
+  Image as ImageIcon,
+} from "lucide-react";
+
+import {
+  subscribeToJob,
+  isJobExpired,
+} from "../services/jobService";
+
+import "./PublicJobDetails.css";
+
+// ======================================
+// DATE HELPER
+// ======================================
+
+const getDate = (value) => {
+  if (!value) return null;
+
+  const date =
+    typeof value.toDate === "function"
+      ? value.toDate()
+      : value instanceof Date
+        ? value
+        : new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+// ======================================
+// FORMAT DATE
+// ======================================
+
+const formatDate = (value) => {
+  const date = getDate(value);
+
+  if (!date) return "Not specified";
+
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+};
+
+// ======================================
+// GOOGLE JOB EMPLOYMENT TYPE
+// ======================================
+
+const getEmploymentType = (type) => {
+  const types = {
+    "Full-time": "FULL_TIME",
+    "Part-time": "PART_TIME",
+    Internship: "INTERN",
+    Contract: "CONTRACTOR",
+    Freelance: "CONTRACTOR",
+  };
+
+  return types[type] || "OTHER";
+};
+
+// ======================================
+// HTML ESCAPE
+// ======================================
+
+const escapeHTML = (value) => {
+  return String(value || "").replace(
+    /[&<>"']/g,
+    (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[char]
+  );
+};
+
+// ======================================
+// STRUCTURED DESCRIPTION
+// ======================================
+
+const createSchemaDescription = (job) => {
+  const paragraphs = [
+    job.description,
+    job.requirements
+      ? `Requirements:\n${job.requirements}`
+      : "",
+  ].filter(Boolean);
+
+  return paragraphs
+    .map((paragraph) => {
+      return String(paragraph)
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => `<p>${escapeHTML(line)}</p>`)
+        .join("");
+    })
+    .join("");
+};
+
+// ======================================
+// ADD / UPDATE META TAG
+// ======================================
+
+const updateMetaTag = (selector, attribute, content) => {
+  let element = document.head.querySelector(selector);
+
+  const created = !element;
+
+  if (!element) {
+    element = document.createElement("meta");
+    document.head.appendChild(element);
+  }
+
+  const previousContent = element.getAttribute("content");
+
+  element.setAttribute(attribute, content);
+
+  return () => {
+    if (created) {
+      element.remove();
+    } else if (previousContent === null) {
+      element.removeAttribute("content");
+    } else {
+      element.setAttribute("content", previousContent);
+    }
+  };
+};
+
+// ======================================
+// UPDATE CANONICAL URL
+// ======================================
+
+const updateCanonical = (url) => {
+  let link = document.head.querySelector(
+    'link[rel="canonical"]'
+  );
+
+  const created = !link;
+  const previousHref = link?.getAttribute("href");
+
+  if (!link) {
+    link = document.createElement("link");
+    link.setAttribute("rel", "canonical");
+    document.head.appendChild(link);
+  }
+
+  link.setAttribute("href", url);
+
+  return () => {
+    if (created) {
+      link.remove();
+    } else if (previousHref === null) {
+      link.removeAttribute("href");
+    } else {
+      link.setAttribute("href", previousHref);
+    }
+  };
+};
+
+// ======================================
+// PUBLIC JOB DETAILS
+// ======================================
+
+function PublicJobDetails() {
+  const navigate = useNavigate();
+  const { id } = useParams();
+
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [imageError, setImageError] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
+
+  // ======================================
+  // FIRESTORE JOB LISTENER
+  // ======================================
+
+  useEffect(() => {
+    if (!id) {
+      setError("Invalid job address.");
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setJob(null);
+    setImageError(false);
+
+    const unsubscribe = subscribeToJob(
+      id,
+      (fetchedJob) => {
+        setJob(fetchedJob);
+        setLoading(false);
+      },
+      (err) => {
+        console.error("Public job loading error:", err);
+
+        setError(
+          "Unable to load this job. Please try again."
+        );
+
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [id]);
+
+  // ======================================
+  // JOB AVAILABILITY
+  // ======================================
+
+  const available =
+    job?.status === "Active" &&
+    !isJobExpired(job);
+
+  // ======================================
+  // SEO META TAGS + JOBPOSTING SCHEMA
+  // ======================================
+
+  useEffect(() => {
+    if (loading) return;
+
+    const previousTitle = document.title;
+    const restorers = [];
+
+    if (!job || !available) {
+      document.title = "Job Unavailable | PattaJobs";
+
+      restorers.push(
+        updateMetaTag(
+          'meta[name="robots"]',
+          "content",
+          "noindex,follow"
+        )
+      );
+
+      return () => {
+        document.title = previousTitle;
+        restorers.forEach((restore) => restore());
+      };
+    }
+
+    const pageUrl =
+      `${window.location.origin}/jobs/${job.id}`;
+
+    const seoTitle =
+      String(job.seoTitle || "").trim() ||
+      `${job.title} Jobs in ${job.location} | PattaJobs`;
+
+    const seoDescription =
+      String(job.seoDescription || "").trim() ||
+      String(job.description || "")
+        .replace(/\s+/g, " ")
+        .slice(0, 155);
+
+    document.title = seoTitle;
+
+    restorers.push(
+      updateMetaTag(
+        'meta[name="description"]',
+        "content",
+        seoDescription
+      )
+    );
+
+    restorers.push(
+      updateMetaTag(
+        'meta[property="og:title"]',
+        "content",
+        seoTitle
+      )
+    );
+
+    restorers.push(
+      updateMetaTag(
+        'meta[property="og:description"]',
+        "content",
+        seoDescription
+      )
+    );
+
+    restorers.push(
+      updateMetaTag(
+        'meta[property="og:type"]',
+        "content",
+        "website"
+      )
+    );
+
+    restorers.push(
+      updateMetaTag(
+        'meta[property="og:url"]',
+        "content",
+        pageUrl
+      )
+    );
+
+    if (job.imageUrl) {
+      restorers.push(
+        updateMetaTag(
+          'meta[property="og:image"]',
+          "content",
+          job.imageUrl
+        )
+      );
+    }
+
+    restorers.push(updateCanonical(pageUrl));
+
+    // ==================================
+    // GOOGLE JOB POSTING STRUCTURED DATA
+    // ==================================
+
+    const postedDate = getDate(job.createdAt);
+
+    let schemaScript = null;
+
+    if (postedDate) {
+      const schema = {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+
+        title: job.title || "Job Opportunity",
+
+        description: createSchemaDescription(job),
+
+        datePosted: postedDate.toISOString(),
+
+        employmentType: getEmploymentType(job.type),
+
+        hiringOrganization: {
+          "@type": "Organization",
+          name: job.company || "PattaJobs Employer",
+        },
+
+        jobLocation: {
+          "@type": "Place",
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: job.location || "Sri Lanka",
+            addressCountry: "LK",
+          },
+        },
+
+        identifier: {
+          "@type": "PropertyValue",
+          name: job.company || "PattaJobs",
+          value: job.id,
+        },
+
+        url: pageUrl,
+      };
+
+      if (job.deadline) {
+        schema.validThrough = `${job.deadline}T23:59:59+05:30`;
+      }
+
+      if (job.imageUrl) {
+        schema.image = job.imageUrl;
+      }
+
+      schemaScript = document.createElement("script");
+
+      schemaScript.type = "application/ld+json";
+      schemaScript.id = "patta-jobposting-schema";
+      schemaScript.textContent = JSON.stringify(schema);
+
+      // Avoid multiple JobPosting scripts.
+      document
+        .getElementById("patta-jobposting-schema")
+        ?.remove();
+
+      document.head.appendChild(schemaScript);
+    }
+
+    return () => {
+      document.title = previousTitle;
+
+      restorers.forEach((restore) => restore());
+
+      schemaScript?.remove();
+    };
+  }, [job, loading, available]);
+
+  // ======================================
+  // SHARE JOB
+  // ======================================
+
+  const handleShare = async () => {
+    const url = window.location.href;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: job?.seoTitle || job?.title || "Job Opportunity",
+          text: job?.seoDescription || job?.description || "",
+          url,
+        });
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+
+        setShareMessage("Job link copied!");
+
+        setTimeout(() => {
+          setShareMessage("");
+        }, 2500);
+      } else {
+        setShareMessage("Copy this page URL to share.");
+      }
+    } catch (err) {
+      if (err?.name !== "AbortError") {
+        console.error("Job sharing failed:", err);
+        setShareMessage("Unable to share this job.");
+      }
+    }
+  };
+
+  // ======================================
+  // LOADING
+  // ======================================
+
+  if (loading) {
+    return (
+      <div className="public-job-details-page">
+        <div className="public-job-details-message">
+          <div className="public-job-details-loader" />
+          <p>Loading job details...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // ======================================
+  // ERROR / NOT FOUND
+  // ======================================
+
+  if (error || !job || !available) {
+    return (
+      <div className="public-job-details-page">
+        <div className="public-job-details-empty">
+          <BriefcaseBusiness size={45} />
+
+          <h1>
+            {!job
+              ? "Job Not Found"
+              : !available
+                ? "Job No Longer Available"
+                : "Something Went Wrong"}
+          </h1>
+
+          <p>
+            {error ||
+              "This job may have expired or is no longer available."}
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate("/jobs")}
+          >
+            <ArrowLeft size={17} />
+            Browse Available Jobs
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // ======================================
+  // MAIN UI
+  // ======================================
+
+  return (
+    <main className="public-job-details-page">
+
+      <div className="public-job-details-container">
+
+        {/* BACK BUTTON */}
+
+        <button
+          type="button"
+          className="public-job-back"
+          onClick={() => navigate("/jobs")}
+        >
+          <ArrowLeft size={18} />
+          Back to Jobs
+        </button>
+
+        {/* JOB HEADER */}
+
+        <header className="public-job-details-header">
+
+          <div className="public-job-details-heading">
+
+            <span className="public-job-details-eyebrow">
+              PATTAJOBS CAREER OPPORTUNITY
+            </span>
+
+            <h1>
+              {job.title || "Job Opportunity"}
+            </h1>
+
+            <p className="public-job-details-company">
+              <Building2 size={18} />
+              {job.company || "Company not specified"}
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            className="public-job-share"
+            onClick={handleShare}
+          >
+            <Share2 size={17} />
+            Share Job
+          </button>
+
+        </header>
+
+        {shareMessage && (
+          <p className="public-job-share-message">
+            {shareMessage}
+          </p>
+        )}
+
+        {/* JOB IMAGE */}
+
+        {job.imageUrl && !imageError && (
+          <div className="public-job-details-image">
+            <img
+              src={job.imageUrl}
+              alt={`${job.title} at ${job.company}`}
+              onError={() => setImageError(true)}
+            />
+          </div>
+        )}
+
+        {job.imageUrl && imageError && (
+          <div className="public-job-image-fallback">
+            <ImageIcon size={28} />
+            <span>Job image is currently unavailable.</span>
+          </div>
+        )}
+
+        {/* MAIN CONTENT */}
+
+        <div className="public-job-details-layout">
+
+          <div className="public-job-details-main">
+
+            {/* DESCRIPTION */}
+
+            <section className="public-job-info-card">
+
+              <h2>
+                <FileText size={20} />
+                Job Description
+              </h2>
+
+              <p className="public-job-description-text">
+                {job.description || "No description provided."}
+              </p>
+
+            </section>
+
+            {/* REQUIREMENTS */}
+
+            <section className="public-job-info-card">
+
+              <h2>
+                <ClipboardList size={20} />
+                Requirements
+              </h2>
+
+              <p className="public-job-description-text">
+                {job.requirements || "No requirements specified."}
+              </p>
+
+            </section>
+
+            {/* KEYWORDS */}
+
+            {Array.isArray(job.keywords) &&
+              job.keywords.length > 0 && (
+                <section className="public-job-info-card">
+
+                  <h2>
+                    <Tag size={20} />
+                    Related Job Skills
+                  </h2>
+
+                  <div className="public-job-keywords">
+                    {job.keywords.map((keyword, index) => (
+                      <span key={`${keyword}-${index}`}>
+                        {keyword}
+                      </span>
+                    ))}
+                  </div>
+
+                </section>
+              )}
+
+          </div>
+
+          {/* JOB SUMMARY */}
+
+          <aside className="public-job-details-sidebar">
+
+            <section className="public-job-summary-card">
+
+              <h2>Job Overview</h2>
+
+              <div className="public-job-summary-item">
+                <MapPin size={19} />
+                <div>
+                  <span>Location</span>
+                  <strong>
+                    {job.location || "Not specified"}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="public-job-summary-item">
+                <BriefcaseBusiness size={19} />
+                <div>
+                  <span>Employment Type</span>
+                  <strong>
+                    {job.type || "Not specified"}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="public-job-summary-item">
+                <Wallet size={19} />
+                <div>
+                  <span>Salary</span>
+                  <strong>
+                    {job.salary || "Negotiable"}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="public-job-summary-item">
+                <Tag size={19} />
+                <div>
+                  <span>Category</span>
+                  <strong>
+                    {job.category || "Other"}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="public-job-summary-item">
+                <CalendarDays size={19} />
+                <div>
+                  <span>Application Deadline</span>
+                  <strong>
+                    {formatDate(job.deadline)}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="public-job-summary-item">
+                <Clock size={19} />
+                <div>
+                  <span>Posted Date</span>
+                  <strong>
+                    {formatDate(job.createdAt)}
+                  </strong>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="public-job-browse-button"
+                onClick={() => navigate("/jobs")}
+              >
+                Browse More Jobs
+              </button>
+
+            </section>
+
+          </aside>
+
+        </div>
+
+        {/* BOTTOM NAVIGATION */}
+
+        <div className="public-job-details-bottom">
+          <button
+            type="button"
+            onClick={() => navigate("/jobs")}
+          >
+            <ArrowLeft size={17} />
+            Back to All Jobs
+          </button>
+        </div>
+
+      </div>
+    </main>
+  );
+}
+
+export default PublicJobDetails;

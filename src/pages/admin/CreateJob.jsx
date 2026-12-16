@@ -88,6 +88,9 @@ function CreateJob() {
     description: "",
     requirements: "",
     deadline: "",
+    keywords: "",
+    seoTitle: "",
+    seoDescription: "",
   });
 
   const [jobImage, setJobImage] = useState(null);
@@ -443,6 +446,75 @@ function CreateJob() {
                 placeholder="Enter job requirements..."
                 disabled={saving}
               />
+            </div>
+
+            {/* ======================================
+    SEO SETTINGS
+====================================== */}
+
+            <div className="create-job-field full-width seo-settings">
+
+              <div className="seo-heading">
+                <h3>SEO Settings</h3>
+                <p>
+                  Help job seekers discover this vacancy through Google.
+                </p>
+              </div>
+
+              <label htmlFor="keywords">
+                SEO Keywords
+              </label>
+
+              <textarea
+                id="keywords"
+                name="keywords"
+                rows="3"
+                value={formData.keywords}
+                onChange={handleChange}
+                placeholder="Kitchen Helper, Hotel Jobs, Matale Jobs, Hospitality Jobs in Sri Lanka"
+                disabled={saving}
+              />
+
+              <small>
+                Enter relevant keywords separated by commas.
+              </small>
+
+
+              <label htmlFor="seoTitle">
+                SEO Page Title
+              </label>
+
+              <input
+                id="seoTitle"
+                type="text"
+                name="seoTitle"
+                maxLength={70}
+                value={formData.seoTitle}
+                onChange={handleChange}
+                placeholder="Kitchen Helper Jobs in Matale | PattaJobs"
+                disabled={saving}
+              />
+
+
+              <label htmlFor="seoDescription">
+                SEO Description
+              </label>
+
+              <textarea
+                id="seoDescription"
+                name="seoDescription"
+                rows="3"
+                maxLength={160}
+                value={formData.seoDescription}
+                onChange={handleChange}
+                placeholder="Write a short description of this job for search results..."
+                disabled={saving}
+              />
+
+              <small>
+                Write a clear description that explains the job opportunity.
+              </small>
+
             </div>
 
             {/* JOB DETAILS IMAGE */}
