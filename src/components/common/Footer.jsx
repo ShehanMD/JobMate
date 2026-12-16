@@ -45,11 +45,11 @@ function Footer() {
           </div>
           <div className="contact-item">
             <Mail size={16} />
-            <span>hello@pattajobs.lk</span>
+            <span>info.pattajobs@gmail.com</span>
           </div>
           <div className="contact-item">
             <Phone size={16} />
-            <span>+94 11 *** ****</span>
+            <span>+94 75 254 0743</span>
           </div>
         </div>
       </div>

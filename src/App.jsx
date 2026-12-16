@@ -172,10 +172,10 @@ function AppContent() {
 
           {/* User Dashboard */}
           <Route
-            path="/dashboard"
+            path="/find-jobs"
             element={
               <ProtectedRoute allowedRole="user">
-                <UserDashboard />
+                <JobsPage />
               </ProtectedRoute>
             }
           />
