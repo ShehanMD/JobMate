@@ -521,6 +521,152 @@
   background: #047857;
 }
 
+/* ======================================
+   PROFESSIONAL INFORMATION
+====================================== */
+
+.sw-professional-info {
+  margin-top: 22px;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+}
+
+.sw-professional-heading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 18px;
+  color: #079966;
+}
+
+.sw-professional-heading h4 {
+  margin: 0;
+  color: #203b34;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.sw-professional-heading p {
+  margin: 4px 0 0;
+  color: #728096;
+  font-size: 12px;
+}
+
+.sw-professional-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.sw-professional-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+  padding: 13px;
+  background: #ffffff;
+  border: 1px solid #e8edf1;
+  border-radius: 10px;
+}
+
+.sw-professional-item > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #079966;
+}
+
+.sw-professional-item > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+
+.sw-professional-item span {
+  color: #7a899e;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.sw-professional-item strong {
+  color: #213b34;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+
+/* ======================================
+   VERIFICATION STATUS
+====================================== */
+
+.sw-verified-chip.not-verified {
+  color: #b45309;
+  background: #fff4df;
+  border-color: #f5ddb0;
+}
+
+.sw-modal-verification {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 17px;
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sw-modal-verification.verified {
+  color: #08794e;
+  background: #e7f8ef;
+}
+
+.sw-modal-verification.not-verified {
+  color: #a65b0b;
+  background: #fff5e4;
+}
+
+.sw-modal-verification svg {
+  flex-shrink: 0;
+}
+
+
+/* ======================================
+   VIEW ERROR
+====================================== */
+
+.sw-view-error {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #b42332;
+  background: #fff0f0;
+  font-size: 13px;
+}
+
+
+/* ======================================
+   PROFESSIONAL INFORMATION RESPONSIVE
+====================================== */
+
+@media (max-width: 520px) {
+  .sw-professional-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sw-professional-info {
+    padding: 13px;
+  }
+
+  .sw-professional-item {
+    padding: 11px;
+  }
+}
+
 /* ===== Tablet & Mobile Responsive ===== */
 @media (max-width: 1024px) {
   .sw-grid {

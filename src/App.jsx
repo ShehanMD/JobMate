@@ -6,17 +6,20 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-
+import SEO from "./components/SEO";
 import React, { useState, useEffect } from "react";
+
+
+import About from "./pages/About";
+import Terms from "./pages/Terms";
+import PrivacyPolicy from "./pages/DataProtection";
+
 import Preloader from "./components/Preloader";
+import VerifyEmail from "./pages/VerifyEmail";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import Terms from "./pages/Terms";
 
 import UserDashboard from "./pages/dashboard/UserDashboard";
 import WorkerDashboard from "./pages/dashboard/WorkerDashboard";
@@ -25,11 +28,15 @@ import Profile from "./pages/Profile";
 import Navbar from "./components/common/NavBar";
 import Footer from "./components/common/Footer";
 import ProtectedRoute from "./components/common/ProtectedRoute";
-import JobsPage from "./pages/JobsPage";
 
-// Chatbot Import
+import JobsPage from "./pages/JobsPage";
+import Categories from "./pages/Categories";
+import SkilledWorkers from "./pages/SkilledWorkers";
+
+// Chatbot
 import Chatbot from "./components/common/Chatbot";
 
+// Context Providers
 import { AuthProvider } from "./context/AuthContext";
 import { PublicJobsProvider } from "./context/PublicJobsContext";
 
@@ -43,15 +50,18 @@ import CreateJob from "./pages/admin/CreateJob";
 import ManageUsers from "./pages/admin/ManageUsers";
 import ManageWorkers from "./pages/admin/ManageWorkers";
 import WorkerProfile from "./pages/admin/WorkerProfile";
-
-import SkilledWorkers from "./pages/SkilledWorkers";
+import PublicJobDetails from "./pages/PublicJobDetails";
 
 import "./App.css";
+
+// ==========================================
+// APP CONTENT
+// ==========================================
 
 function AppContent() {
   const location = useLocation();
 
-  // Automatically scroll to top whenever route changes
+  // Scroll to top whenever route changes
   useEffect(() => {
     window.scrollTo({
       top: 0,
@@ -60,9 +70,13 @@ function AppContent() {
     });
   }, [location.pathname]);
 
+  // Detect admin pages
   const isAdminPage = location.pathname.startsWith("/admin");
 
   return (
+
+    <>
+    <SEO />
     <div
       style={{
         display: "flex",
@@ -70,53 +84,95 @@ function AppContent() {
         minHeight: "100vh",
       }}
     >
+      {/* Navbar - Hidden on Admin Pages */}
       {!isAdminPage && <Navbar />}
 
-      <main style={{ flex: 1, paddingTop: isAdminPage ? "0px" : "80px" }}>
+      <main
+        style={{
+          flex: 1,
+          paddingTop: isAdminPage ? "0px" : "80px",
+        }}
+      >
         <Routes>
-          {/* Public Pages */}
-          <Route path="/" element={<Home />} />
 
+          {/* =====================================
+              PUBLIC PAGES
+          ===================================== */}
+
+          <Route
+            path="/"
+            element={<Home />}
+          />
+
+          {/* Public Jobs Page */}
           <Route
             path="/jobs"
             element={<JobsPage />}
           />
 
+          {/* Public Individual Job Details */}
+          <Route
+            path="/jobs/:id"
+            element={<PublicJobDetails />}
+          />
+
+          {/* Public Skilled Workers Page */}
           <Route
             path="/workers"
             element={<SkilledWorkers />}
           />
 
-          {/* About Us Page */}
+          {/* Categories */}
+          <Route
+            path="/categories"
+            element={<Categories />}
+          />
+
+          {/* About */}
           <Route
             path="/about"
             element={<About />}
           />
 
-          {/* Contact Us Page */}
-          <Route
-            path="/contact"
-            element={<Contact />}
-          />
-
-          {/* Privacy Policy Page */}
+          {/* Privacy Policy */}
           <Route
             path="/privacy"
             element={<PrivacyPolicy />}
           />
 
-          {/* Terms & Conditions Page */}
+          {/* Terms & Conditions */}
           <Route
             path="/terms"
             element={<Terms />}
           />
 
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-
-          {/* User Pages */}
+          {/* Login */}
           <Route
-            path="/jobs"
+            path="/login"
+            element={<Login />}
+          />
+
+          {/* Register */}
+          <Route
+            path="/register"
+            element={<Register />}
+          />
+
+          {/* Email Verification */}
+          {/* This must stay inside Routes */}
+          <Route
+            path="/verify-email"
+            element={<VerifyEmail />}
+          />
+
+
+          {/* =====================================
+              USER PAGES
+          ===================================== */}
+
+          {/* User Dashboard */}
+          <Route
+            path="/dashboard"
             element={
               <ProtectedRoute allowedRole="user">
                 <UserDashboard />
@@ -124,6 +180,7 @@ function AppContent() {
             }
           />
 
+          {/* Worker Dashboard */}
           <Route
             path="/worker-dashboard"
             element={
@@ -133,6 +190,7 @@ function AppContent() {
             }
           />
 
+          {/* User / Worker Profile */}
           <Route
             path="/profile"
             element={
@@ -142,13 +200,21 @@ function AppContent() {
             }
           />
 
-          {/* Admin Login */}
+
+          {/* =====================================
+              ADMIN LOGIN
+          ===================================== */}
+
           <Route
             path="/admin/login"
             element={<AdminLogin />}
           />
 
-          {/* Admin Layout and Nested Routes */}
+
+          {/* =====================================
+              ADMIN DASHBOARD & NESTED ROUTES
+          ===================================== */}
+
           <Route
             path="/admin"
             element={
@@ -157,10 +223,15 @@ function AppContent() {
               </ProtectedRoute>
             }
           >
+
+            {/* Default Admin Route */}
             <Route
               index
               element={
-                <Navigate to="/admin/dashboard" replace />
+                <Navigate
+                  to="/admin/dashboard"
+                  replace
+                />
               }
             />
 
@@ -176,7 +247,7 @@ function AppContent() {
               element={<ManageJobs />}
             />
 
-            {/* View Complete Job Details */}
+            {/* Job Details */}
             <Route
               path="jobs/:id"
               element={<JobDetails />}
@@ -200,40 +271,63 @@ function AppContent() {
               element={<ManageWorkers />}
             />
 
-            {/* View Complete Worker Profile */}
+            {/* Worker Profile Details */}
             <Route
               path="workers/:id"
               element={<WorkerProfile />}
             />
+
           </Route>
 
-          {/* Owner Control */}
+
+          {/* =====================================
+              OWNER CONTROL
+          ===================================== */}
+
           <Route
             path="/owner-control"
             element={<AdminLogin />}
           />
 
-          {/* Invalid Routes */}
+
+          {/* =====================================
+              INVALID ROUTES
+          ===================================== */}
+
           <Route
             path="*"
-            element={<Navigate to="/" replace />}
+            element={
+              <Navigate
+                to="/"
+                replace
+              />
+            }
           />
+
         </Routes>
       </main>
 
       {/* Chatbot - Hidden on Admin Pages */}
       {!isAdminPage && <Chatbot />}
 
+      {/* Footer - Hidden on Admin Pages */}
       {!isAdminPage && <Footer />}
+
     </div>
+    </>
   );
 }
+
+
+// ==========================================
+// MAIN APP
+// ==========================================
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
 
+  // Preloader
   useEffect(() => {
-    // Demo: Keep preloader for 2.2 seconds
     const timer = setTimeout(() => {
       setIsLoading(false);
     }, 2200);
@@ -246,13 +340,21 @@ function App() {
       <Preloader isLoading={isLoading} />
 
       <div className="website-content">
+
         <BrowserRouter>
+
           <PublicJobsProvider>
+
             <AuthProvider>
+
               <AppContent />
+
             </AuthProvider>
+
           </PublicJobsProvider>
+
         </BrowserRouter>
+
       </div>
     </>
   );

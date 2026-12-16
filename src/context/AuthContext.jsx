@@ -1,4 +1,3 @@
-
 import {
   createContext,
   useContext,
@@ -16,6 +15,9 @@ import {
   onAuthStateChanged,
   signOut,
   getIdTokenResult,
+  getIdToken,
+  reload,
+  sendEmailVerification,
   deleteUser,
 } from "firebase/auth";
 
@@ -36,6 +38,48 @@ const AuthContext = createContext(null);
 
 
 // ======================================
+// EMAIL VERIFICATION SETTINGS
+// ======================================
+
+const getEmailActionSettings = () => ({
+  url: `${window.location.origin}/verify-email`,
+  handleCodeInApp: false,
+});
+
+
+// ======================================
+// SOCIAL PROVIDER
+// ======================================
+
+const getSocialProvider = (providerName) => {
+  if (providerName === "google") {
+    const provider = new GoogleAuthProvider();
+
+    provider.setCustomParameters({
+      prompt: "select_account",
+    });
+
+    return provider;
+  }
+
+  if (providerName === "facebook") {
+    const provider = new FacebookAuthProvider();
+
+    // Request user's email from Facebook.
+    provider.addScope("email");
+
+    provider.setCustomParameters({
+      display: "popup",
+    });
+
+    return provider;
+  }
+
+  throw new Error("UNSUPPORTED_PROVIDER");
+};
+
+
+// ======================================
 // CREATE USER PROFILE
 // ======================================
 
@@ -53,36 +97,42 @@ const createUserProfile = async (
   if (!snapshot.exists()) {
     const profile = {
       uid: user.uid,
-      name: name || user.displayName || "New User",
+
+      name:
+        name.trim() ||
+        user.displayName ||
+        "New User",
+
       email: user.email || "",
+
       photoURL: user.photoURL || "",
 
       role: role === "worker" ? "worker" : "user",
 
-      phone: phone || "",
+      phone: phone.trim() || "",
+
       location: location || "",
 
-      // New accounts are immediately active.
       status: "Active",
 
       totalLogins: 0,
+
       lastActive: null,
 
       createdAt: serverTimestamp(),
+
       updatedAt: serverTimestamp(),
     };
 
     await setDoc(userRef, profile);
 
   } else {
-    // Initialize missing fields in older accounts.
-
     const existingData = snapshot.data();
 
     const updates = {};
 
     if (!("phone" in existingData)) {
-      updates.phone = phone || "";
+      updates.phone = phone.trim() || "";
     }
 
     if (!("location" in existingData)) {
@@ -133,7 +183,6 @@ const getAccountDetails = async (user) => {
     ? snapshot.data()
     : null;
 
-  // Admin accounts do not need a normal user profile.
   if (admin) {
     return {
       profile,
@@ -141,19 +190,16 @@ const getAccountDetails = async (user) => {
     };
   }
 
-  // Normal accounts must have a Firestore profile.
   if (!profile) {
     throw new Error("ACCOUNT_PROFILE_NOT_FOUND");
   }
 
-  // Inactive accounts cannot access the platform.
   if (
     String(profile.status || "Active").toLowerCase() === "inactive"
   ) {
     throw new Error("ACCOUNT_INACTIVE");
   }
 
-  // New and legacy accounts can access the platform.
   return {
     profile,
     isAdmin: false,
@@ -177,14 +223,12 @@ const recordUserLogin = async (user) => {
 
     const batch = writeBatch(db);
 
-    // Update login statistics.
     batch.update(userRef, {
       totalLogins: increment(1),
       lastActive: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
 
-    // Create activity record.
     const activityRef = doc(
       collection(userRef, "activity")
     );
@@ -197,21 +241,8 @@ const recordUserLogin = async (user) => {
     await batch.commit();
 
   } catch (error) {
-    // Login should not fail just because activity tracking fails.
-    console.error(
-      "Login activity tracking failed:",
-      error
-    );
+    console.error("Login activity tracking failed:", error);
   }
-};
-
-
-// ======================================
-// DELETE INCOMPLETE ACCOUNT
-// ======================================
-
-const deleteCreatedAccount = async (user) => {
-  await deleteUser(user);
 };
 
 
@@ -226,16 +257,22 @@ export function AuthProvider({ children }) {
 
   const [isAdmin, setIsAdmin] = useState(false);
 
+  const [emailVerified, setEmailVerified] = useState(false);
+
   const [loading, setLoading] = useState(true);
 
-  // Avoid auth-state listener conflicts during auth actions.
   const authActionInProgress = useRef(false);
 
+
+  // ======================================
+  // CLEAR AUTH STATE
+  // ======================================
 
   const clearAuthState = () => {
     setCurrentUser(null);
     setUserData(null);
     setIsAdmin(false);
+    setEmailVerified(false);
   };
 
 
@@ -257,7 +294,6 @@ export function AuthProvider({ children }) {
     let profileCreated = false;
 
     try {
-      // Create Firebase Authentication account.
       const result = await createUserWithEmailAndPassword(
         auth,
         email.trim(),
@@ -266,7 +302,11 @@ export function AuthProvider({ children }) {
 
       createdUser = result.user;
 
-      // Save profile information in Firestore.
+      await sendEmailVerification(
+        result.user,
+        getEmailActionSettings()
+      );
+
       const profile = await createUserProfile(
         result.user,
         role,
@@ -281,22 +321,21 @@ export function AuthProvider({ children }) {
 
       profileCreated = true;
 
-      // Keep the user logged in.
       setCurrentUser(result.user);
       setUserData(profile);
       setIsAdmin(false);
+      setEmailVerified(false);
 
       return result.user;
 
     } catch (error) {
-      // Remove incomplete Auth account if profile creation fails.
       if (
         createdUser &&
         !profileCreated &&
         auth.currentUser?.uid === createdUser.uid
       ) {
         try {
-          await deleteCreatedAccount(createdUser);
+          await deleteUser(createdUser);
 
         } catch (deleteError) {
           console.error(
@@ -324,7 +363,7 @@ export function AuthProvider({ children }) {
 
 
   // ======================================
-  // EMAIL LOGIN
+  // EMAIL / PASSWORD LOGIN
   // ======================================
 
   const login = async (email, password) => {
@@ -337,15 +376,21 @@ export function AuthProvider({ children }) {
         password
       );
 
+      await reload(result.user);
+
       const account = await getAccountDetails(result.user);
 
-      if (!account.isAdmin) {
+      const verified =
+        account.isAdmin || result.user.emailVerified;
+
+      if (!account.isAdmin && verified) {
         await recordUserLogin(result.user);
       }
 
       setCurrentUser(result.user);
       setUserData(account.profile);
       setIsAdmin(account.isAdmin);
+      setEmailVerified(verified);
 
       return result.user;
 
@@ -368,56 +413,59 @@ export function AuthProvider({ children }) {
   // GOOGLE / FACEBOOK REGISTRATION
   // ======================================
 
-  const socialRegister = async (providerName, role) => {
-    let provider;
-
-    if (providerName === "google") {
-      provider = new GoogleAuthProvider();
-
-    } else if (providerName === "facebook") {
-      provider = new FacebookAuthProvider();
-
-    } else {
-      throw new Error("Unsupported registration provider.");
-    }
+  const socialRegister = async (
+    providerName,
+    role,
+    profileDetails = {}
+  ) => {
+    const provider = getSocialProvider(providerName);
 
     authActionInProgress.current = true;
 
     try {
-      const result = await signInWithPopup(
-        auth,
-        provider
-      );
+      const result = await signInWithPopup(auth, provider);
 
-      const userRef = doc(
-        db,
-        "users",
-        result.user.uid
-      );
+      const user = result.user;
+
+      if (!user.email) {
+        throw new Error("SOCIAL_EMAIL_REQUIRED");
+      }
+
+      const userRef = doc(db, "users", user.uid);
 
       const snapshot = await getDoc(userRef);
 
-      // Prevent duplicate registration.
       if (snapshot.exists()) {
         throw new Error("ACCOUNT_ALREADY_REGISTERED");
       }
 
-      // Create profile automatically.
+      // Send verification email if the provider
+      // has not verified the email address.
+      if (!user.emailVerified) {
+        await sendEmailVerification(
+          user,
+          getEmailActionSettings()
+        );
+      }
+
       const profile = await createUserProfile(
-        result.user,
-        role
+        user,
+        role,
+        profileDetails.name || user.displayName || "",
+        profileDetails.phone || "",
+        profileDetails.location || ""
       );
 
       if (!profile) {
         throw new Error("PROFILE_CREATION_FAILED");
       }
 
-      // Keep the user logged in.
-      setCurrentUser(result.user);
+      setCurrentUser(user);
       setUserData(profile);
       setIsAdmin(false);
+      setEmailVerified(user.emailVerified);
 
-      return result.user;
+      return user;
 
     } catch (error) {
       if (auth.currentUser) {
@@ -439,37 +487,32 @@ export function AuthProvider({ children }) {
   // ======================================
 
   const socialLogin = async (providerName) => {
-    let provider;
-
-    if (providerName === "google") {
-      provider = new GoogleAuthProvider();
-
-    } else if (providerName === "facebook") {
-      provider = new FacebookAuthProvider();
-
-    } else {
-      throw new Error("Unsupported login provider.");
-    }
+    const provider = getSocialProvider(providerName);
 
     authActionInProgress.current = true;
 
     try {
-      const result = await signInWithPopup(
-        auth,
-        provider
-      );
+      const result = await signInWithPopup(auth, provider);
 
-      const account = await getAccountDetails(
-        result.user
-      );
+      await reload(result.user);
 
-      if (!account.isAdmin) {
+      const account = await getAccountDetails(result.user);
+
+      if (!account.isAdmin && !result.user.email) {
+        throw new Error("SOCIAL_EMAIL_REQUIRED");
+      }
+
+      const verified =
+        account.isAdmin || result.user.emailVerified;
+
+      if (!account.isAdmin && verified) {
         await recordUserLogin(result.user);
       }
 
       setCurrentUser(result.user);
       setUserData(account.profile);
       setIsAdmin(account.isAdmin);
+      setEmailVerified(verified);
 
       return result.user;
 
@@ -489,6 +532,69 @@ export function AuthProvider({ children }) {
 
 
   // ======================================
+  // RESEND VERIFICATION EMAIL
+  // ======================================
+
+  const resendVerificationEmail = async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      throw new Error("LOGIN_REQUIRED");
+    }
+
+    await reload(user);
+
+    if (user.emailVerified) {
+      setEmailVerified(true);
+      return false;
+    }
+
+    if (!user.email) {
+      throw new Error("EMAIL_NOT_AVAILABLE");
+    }
+
+    await sendEmailVerification(
+      user,
+      getEmailActionSettings()
+    );
+
+    return true;
+  };
+
+
+  // ======================================
+  // REFRESH EMAIL VERIFICATION
+  // ======================================
+
+  const refreshEmailVerification = async () => {
+    const user = auth.currentUser;
+
+    if (!user) {
+      throw new Error("LOGIN_REQUIRED");
+    }
+
+    await reload(user);
+
+    // Refresh Firebase ID token claims.
+    await getIdToken(user, true);
+
+    const verified = user.emailVerified;
+
+    setEmailVerified(verified);
+
+    if (verified) {
+      const account = await getAccountDetails(user);
+
+      setCurrentUser(user);
+      setUserData(account.profile);
+      setIsAdmin(account.isAdmin);
+    }
+
+    return verified;
+  };
+
+
+  // ======================================
   // LOGOUT
   // ======================================
 
@@ -497,7 +603,6 @@ export function AuthProvider({ children }) {
 
     try {
       await signOut(auth);
-
       clearAuthState();
 
     } finally {
@@ -507,31 +612,36 @@ export function AuthProvider({ children }) {
 
 
   // ======================================
-  // AUTHENTICATION STATE LISTENER
+  // AUTH STATE LISTENER
   // ======================================
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(
       auth,
       async (user) => {
-
-        // Another auth action is currently updating context.
         if (authActionInProgress.current) {
           setLoading(false);
           return;
         }
 
         try {
-          if (!user) {
+          if (!user || user.isAnonymous) {
             clearAuthState();
             return;
           }
 
+          await reload(user);
+
           const account = await getAccountDetails(user);
+
+          const verified =
+            account.isAdmin ||
+            Boolean(user.email && user.emailVerified);
 
           setCurrentUser(user);
           setUserData(account.profile);
           setIsAdmin(account.isAdmin);
+          setEmailVerified(verified);
 
         } catch (error) {
           console.error(
@@ -570,11 +680,18 @@ export function AuthProvider({ children }) {
     userData,
     isAdmin,
     loading,
+    emailVerified,
+
     register,
     login,
+
     socialRegister,
     socialLogin,
+
     logout,
+
+    resendVerificationEmail,
+    refreshEmailVerification,
   };
 
   return (

@@ -183,35 +183,85 @@
   flex: 1;
 }
 
+/* ======================================
+   SOCIAL AUTH BUTTONS
+====================================== */
+
 .social-buttons {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  margin-top: 20px;
 }
 
-.social-buttons button {
-  height: 45px;
-  border: 1px solid #dbe3eb;
-  border-radius: 9px;
-  background: white;
-  color: #334155;
-  font-weight: 600;
+.social-btn {
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 10px;
+
+  border: 1px solid #dce3e9;
+  border-radius: 10px;
+
+  background: #ffffff;
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+
   cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
-.social-buttons button:hover {
+.social-btn svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+.google-btn:hover {
   background: #f8fafc;
-  border-color: #10b981;
+  border-color: #cbd5e1;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
 }
 
-.facebook-letter {
+.facebook-btn {
   color: #1877f2;
-  font-size: 23px;
-  font-weight: 900;
+}
+
+.facebook-btn:hover {
+  background: #f0f6ff;
+  border-color: #b8d5ff;
+  box-shadow: 0 3px 10px rgba(24, 119, 242, 0.08);
+  transform: translateY(-1px);
+}
+
+.social-btn:active {
+  transform: scale(0.98);
+}
+
+.social-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (max-width: 380px) {
+  .social-buttons {
+    grid-template-columns: 1fr;
+  }
 }
 
 .auth-switch {
@@ -332,6 +382,8 @@
   cursor: not-allowed;
   opacity: 0.6;
 }
+
+
 
 @media (max-width: 480px) {
 

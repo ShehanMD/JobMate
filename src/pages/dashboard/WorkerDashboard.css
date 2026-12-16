@@ -61,9 +61,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #6ee7b7;
-  color: #064e3b;
-  border: none;
+  background:#097969;
+  color: #ffffff;
+  border: 2px solid #ffffff;
   padding: 12px 22px;
   border-radius: 10px;
   font-size: 15px;
@@ -74,12 +74,12 @@
 }
 
 .wd-post-btn:hover:not(:disabled) {
-  background: #34d399;
-  transform: translateY(-1px);
+  background: #c6caca;
+  transform: translateY(-5px);
 }
 
 .wd-post-btn:disabled {
-  opacity: 0.6;
+  opacity: 1;
   cursor: not-allowed;
 }
 
@@ -768,4 +768,96 @@
   background: #f1f5f9;
   color: #64748b;
   cursor: not-allowed;
+}
+/* Profile Incomplete Red Alert Banner */
+.wd-profile-alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 5px solid #dc2626;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  color: #991b1b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wd-profile-alert-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wd-profile-alert-icon {
+  color: #dc2626;
+  flex-shrink: 0;
+}
+
+.wd-profile-alert-btn {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease;
+}
+
+.wd-profile-alert-btn:hover {
+  background: #b91c1c;
+}
+
+@media (max-width: 640px) {
+  .wd-profile-alert {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .wd-profile-alert-btn {
+    width: 100%;
+  }
+}
+.wd-guidelines-card {
+  background: #ffffff;
+  border: 2px solid #409b5a;
+  border-radius: 14px;
+  padding: 20px;
+}
+/* Hero Actions & Small Language Toggle Button (Stacked) */
+.wd-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.wd-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  min-height: 26px;
+  margin-top: -32px;
+  margin-bottom: 18px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.wd-lang-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+  transform: translateY(-1px);
 }

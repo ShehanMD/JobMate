@@ -1,207 +1,231 @@
 
-import {
-  FileText,
-  UserCheck,
-  BriefcaseBusiness,
-  ShieldCheck,
-  AlertCircle,
-  Scale,
-  Mail,
-} from "lucide-react";
-
+import React from "react";
+import { Link } from "react-router-dom";
+import { FileText, ShieldCheck, ArrowLeft } from "lucide-react";
 import "./Terms.css";
 
 function Terms() {
   return (
-    <div className="terms-page">
-
-      {/* Hero Section */}
-      <section className="terms-hero">
-        <FileText size={48} />
-
-        <h1>Terms & Conditions</h1>
-
-        <p>
-          Please read these terms carefully before using
-          the PattaJobs platform.
-        </p>
-
-        <span>Last Updated: November 29, 2026</span>
-      </section>
-
-      {/* Main Content */}
-      <section className="terms-content">
-
-        <div className="terms-intro">
-          <h2>Welcome to PattaJobs</h2>
-
+    <div className="legal-page">
+      <div className="legal-hero">
+        <div className="legal-hero-content">
+          <span className="legal-label">
+            <FileText size={16} /> LEGAL INFORMATION
+          </span>
+          <h1>Terms & Conditions</h1>
           <p>
-            These Terms & Conditions explain the rules and
-            responsibilities that apply when accessing or using
-            the PattaJobs website and its services.
-            By using our platform, you agree to these terms.
-            If you do not agree, please discontinue using the service.
+            Please read these terms carefully before using
+            the PattaJobs platform.
+          </p>
+          <span className="legal-updated">Last Updated: December 2026</span>
+        </div>
+      </div>
+
+      <div className="legal-container">
+        <div className="legal-intro">
+          <ShieldCheck size={25} />
+          <p>
+            By accessing or using PattaJobs, you agree to follow
+            these Terms & Conditions. If you do not agree with
+            these terms, please do not use our platform.
           </p>
         </div>
 
-        <div className="terms-card">
-          <UserCheck />
-
-          <h2>1. User Accounts</h2>
-
+        <section className="legal-section">
+          <h2>1. About PattaJobs</h2>
           <p>
-            Users may need to create an account to access certain
-            features of PattaJobs. You agree to:
+            PattaJobs is an online platform designed to connect
+            job seekers, employers and skilled service providers
+            across Sri Lanka. We provide access to job
+            opportunities and advertisements submitted by
+            skilled workers.
           </p>
+        </section>
 
+        <section className="legal-section">
+          <h2>2. Using Our Platform</h2>
+          <p>
+            Visitors can browse job listings and skilled worker
+            advertisements without creating an account.
+            Certain features, including submitting advertisements
+            or accessing user-specific services, may require
+            registration.
+          </p>
+          <p>
+            You agree to use PattaJobs only for lawful purposes
+            and in a responsible manner.
+          </p>
+        </section>
+
+        <section className="legal-section">
+          <h2>3. Job Listings and Applications</h2>
+          <p>
+            Job listings displayed on PattaJobs are published
+            by our administration team. Each listing may include
+            an external application link provided for interested
+            candidates.
+          </p>
           <ul>
-            <li>Provide accurate and up-to-date information.</li>
-            <li>Keep your login credentials confidential.</li>
-            <li>Take responsibility for activity under your account.</li>
-            <li>Notify us if you suspect unauthorized account access.</li>
+            <li>
+              Job seekers can browse available job opportunities
+              without registering.
+            </li>
+            <li>
+              Applications are submitted through the relevant
+              external website or contact method, not through
+              PattaJobs.
+            </li>
+            <li>
+              PattaJobs does not control the recruitment process
+              or decisions made by employers.
+            </li>
+            <li>
+              Users should verify job details before sharing
+              personal information or applying.
+            </li>
           </ul>
-        </div>
+        </section>
 
-        <div className="terms-card">
-          <BriefcaseBusiness />
-
-          <h2>2. Job Seekers and Employers</h2>
-
+        <section className="legal-section">
+          <h2>4. Skilled Worker Advertisements</h2>
           <p>
-            Job seekers and employers are responsible for the
-            information they submit to the platform.
+            Skilled workers may submit advertisements to
+            introduce their services through PattaJobs.
+            Submitted advertisements are subject to
+            administrative review and approval before they
+            become publicly visible.
           </p>
-
+          <p>
+            By submitting an advertisement, you confirm that
+            the information and images provided are accurate,
+            lawful and do not violate another person's rights.
+          </p>
           <ul>
-            <li>Job seekers should provide truthful profile information.</li>
-            <li>Employers should provide accurate job descriptions.</li>
-            <li>Users should communicate respectfully and professionally.</li>
-            <li>Users should independently verify opportunities and offers.</li>
+            <li>False or misleading information is not permitted.</li>
+            <li>
+              Advertisements must relate to legitimate services.
+            </li>
+            <li>
+              PattaJobs may reject, edit, suspend or remove
+              advertisements that violate these terms.
+            </li>
           </ul>
-        </div>
+        </section>
 
-        <div className="terms-card">
-          <ShieldCheck />
-
-          <h2>3. Acceptable Use</h2>
-
-          <p>
-            You agree not to use PattaJobs for unlawful, misleading,
-            harmful, or fraudulent activities.
-          </p>
-
+        <section className="legal-section">
+          <h2>5. User Responsibilities</h2>
+          <p>All users are responsible for:</p>
           <ul>
-            <li>Post false or misleading job advertisements.</li>
-            <li>Impersonate another person or organization.</li>
-            <li>Upload harmful software or malicious content.</li>
-            <li>Misuse other users' personal information.</li>
-            <li>Attempt to disrupt or damage the platform.</li>
+            <li>Providing accurate and up-to-date information.</li>
+            <li>Respecting other users and their privacy.</li>
+            <li>
+              Avoiding fraudulent, misleading or harmful activities.
+            </li>
+            <li>
+              Not using the platform for spam, scams or
+              unauthorized advertising.
+            </li>
           </ul>
-        </div>
+        </section>
 
-        <div className="terms-card">
-          <AlertCircle />
-
-          <h2>4. Job Listings and Platform Responsibility</h2>
-
+        <section className="legal-section">
+          <h2>6. Accuracy of Information</h2>
           <p>
-            PattaJobs provides a platform to help connect job seekers,
-            employers, and skilled professionals.
+            We aim to provide useful and relevant information.
+            However, PattaJobs does not guarantee that every job
+            listing, advertisement or user-provided detail is
+            complete, accurate or up to date.
           </p>
-
           <p>
-            We do not guarantee employment, interviews, hiring outcomes,
-            or the accuracy of every listing submitted by users.
-            Users should independently assess job opportunities
-            before sharing sensitive information or accepting offers.
+            Users should independently verify information before
+            making employment or service-related decisions.
           </p>
-        </div>
+        </section>
 
-        <div className="terms-card">
-          <Scale />
-
-          <h2>5. Intellectual Property</h2>
-
+        <section className="legal-section">
+          <h2>7. Third-Party Websites</h2>
           <p>
-            Website content, branding, design, and platform materials
-            may be protected by applicable intellectual property laws.
-            You may not copy, reproduce, distribute, or commercially
-            use protected materials without appropriate permission.
+            PattaJobs may contain links to external websites,
+            including employer application pages. These websites
+            are operated independently and have their own terms
+            and privacy policies.
           </p>
-        </div>
-
-        <div className="terms-card">
-          <ShieldCheck />
-
-          <h2>6. Privacy</h2>
-
           <p>
-            Your use of PattaJobs is also subject to our Privacy Policy,
-            which explains how personal information may be collected
-            and handled.
+            We are not responsible for the content, security,
+            privacy practices or services of third-party websites.
           </p>
+        </section>
 
-          <a href="/privacy">Read our Privacy Policy</a>
-        </div>
-
-        <div className="terms-card">
-          <AlertCircle />
-
-          <h2>7. Account Suspension and Termination</h2>
-
-          <p>
-            We may restrict, suspend, or terminate access to accounts
-            that violate these terms, create risks for other users,
-            or misuse the platform, subject to applicable laws.
-          </p>
-        </div>
-
-        <div className="terms-card">
-          <Scale />
-
+        <section className="legal-section">
           <h2>8. Limitation of Liability</h2>
-
+          <p>
+            PattaJobs acts as a platform for connecting users
+            with job opportunities and skilled service providers.
+            We are not an employer, recruitment agency or direct
+            provider of the services advertised by users.
+          </p>
           <p>
             To the extent permitted by applicable law, PattaJobs
-            is not responsible for losses arising from user-submitted
-            content, interactions between users, hiring decisions,
-            or interruptions to website availability.
+            is not responsible for employment outcomes, disputes
+            between users, service quality, financial losses or
+            damages arising from interactions between users
+            or with third-party websites.
           </p>
-        </div>
+        </section>
 
-        <div className="terms-card">
-          <FileText />
-
-          <h2>9. Changes to These Terms</h2>
-
+        <section className="legal-section">
+          <h2>9. Intellectual Property</h2>
           <p>
-            We may update these Terms & Conditions when our services
-            or legal requirements change. Updated terms will be
-            published on this page with a revised date.
+            The PattaJobs name, logo, website design and original
+            platform content are protected by applicable
+            intellectual property laws. They may not be copied,
+            reproduced or used without permission.
           </p>
-        </div>
+          <p>
+            Users must ensure that they have permission to upload
+            any photographs, text or other content they submit.
+          </p>
+        </section>
 
-        <div className="terms-card">
-          <Mail />
+        <section className="legal-section">
+          <h2>10. Suspension and Removal</h2>
+          <p>
+            PattaJobs reserves the right to restrict access,
+            remove advertisements or suspend accounts where
+            necessary to protect the platform, its users or
+            comply with applicable laws.
+          </p>
+        </section>
 
-          <h2>10. Contact Us</h2>
+        <section className="legal-section">
+          <h2>11. Changes to These Terms</h2>
+          <p>
+            We may update these Terms & Conditions from time
+            to time. Updated terms will be published on this
+            page with a revised date. Continued use of the
+            platform after changes are published indicates
+            acceptance of the updated terms, where permitted
+            by applicable law.
+          </p>
+        </section>
 
+        <section className="legal-section">
+          <h2>12. Contact Us</h2>
           <p>
             If you have questions about these Terms & Conditions,
-            please contact the PattaJobs team.
+            please contact us:
           </p>
+          <a href="mailto:hello@pattajobs.lk">
+            hello@pattajobs.lk
+          </a>
+        </section>
 
-          <a href="/contact">Contact PattaJobs</a>
+        <div className="legal-back">
+          <Link to="/">
+            <ArrowLeft size={17} /> Back to Home
+          </Link>
         </div>
-
-        <div className="terms-note">
-          <p>
-            By continuing to use PattaJobs, you acknowledge that
-            you have read and understood these Terms & Conditions.
-          </p>
-        </div>
-
-      </section>
+      </div>
     </div>
   );
 }

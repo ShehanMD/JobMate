@@ -1,12 +1,10 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Search,
   BriefcaseBusiness,
   Users,
   ArrowRight,
-  CheckCircle2,
   UserPlus,
   FileText,
   Handshake,
@@ -16,11 +14,20 @@ import {
   Zap,
   Hammer,
   Droplets,
-  ShieldCheck,
+  MapPin,
+  Building2,
+  Wallet,
 } from "lucide-react";
 import SeasonThemes from "../components/SeasonThemes";
+
+import { usePublicJobs } from "../context/PublicJobsContext";
+import { isJobExpired } from "../services/jobService";
+
 import "./Home.css";
 
+/* =========================================
+   TYPING HEADING
+========================================= */
 
 function TypingHeading() {
   const words = [
@@ -48,7 +55,7 @@ function TypingHeading() {
         setDeleting(false);
         setWordIndex((previous) => (previous + 1) % words.length);
       } else if (deleting) {
-        setDisplayText(currentWord.slice(0, -1).slice(0, displayText.length - 1));
+        setDisplayText(currentWord.slice(0, displayText.length - 1));
       } else {
         setDisplayText(currentWord.slice(0, displayText.length + 1));
       }
@@ -66,42 +73,33 @@ function TypingHeading() {
   );
 }
 
-
+/* =========================================
+   PATTAJOBS HANDSHAKE SVG ANIMATION
+========================================= */
 
 function JobMateLineAnimation() {
   return (
     <div className="premium-scene">
-      <div className="premium-glow"></div>
+      <div className="premium-glow" />
 
       <div className="premium-image-wrap">
+        <div className="premium-aura" />
 
-        {/* Soft green aura */}
-        <div className="premium-aura"></div>
+        <div className="premium-orbit premium-orbit-one" />
+        <div className="premium-orbit premium-orbit-two" />
 
-        {/* Orbit rings */}
-        <div className="premium-orbit premium-orbit-one"></div>
-        <div className="premium-orbit premium-orbit-two"></div>
-
-        {/* Floating particles */}
         <div className="premium-particles">
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
-          <span></span>
+          {Array.from({ length: 8 }).map((_, index) => (
+            <span key={index} />
+          ))}
         </div>
 
-        {/* Original image */}
         <img
           src="/pattajobs-handshake.png"
-          alt="PattaJobs connecting a business owner with a worker"
+          alt="PattaJobs connecting a business owner with a skilled worker"
           className="premium-handshake-image"
         />
 
-        {/* Pencil tracing */}
         <img
           src="/pattajobs-pencil-trace-11s.svg"
           alt=""
@@ -109,9 +107,7 @@ function JobMateLineAnimation() {
           className="premium-pencil-trace"
         />
 
-        {/* Green light sweep */}
-        <div className="premium-light-sweep"></div>
-
+        <div className="premium-light-sweep" />
       </div>
 
       <div className="premium-caption">
@@ -121,7 +117,6 @@ function JobMateLineAnimation() {
   );
 }
 
-
 /* =========================================
    WORKER CATEGORIES
 ========================================= */
@@ -129,31 +124,37 @@ function JobMateLineAnimation() {
 const workerCategories = [
   {
     title: "Electricians",
+    filterValue: "Electrician",
     description: "Electrical repairs and installations",
     icon: Zap,
   },
   {
     title: "Plumbers",
+    filterValue: "Plumber",
     description: "Water systems and plumbing services",
     icon: Droplets,
   },
   {
     title: "Carpenters",
+    filterValue: "Carpenter",
     description: "Woodwork and furniture services",
     icon: Hammer,
   },
   {
     title: "Painters",
+    filterValue: "Painter",
     description: "Interior and exterior painting",
     icon: Paintbrush,
   },
   {
     title: "Technicians",
+    filterValue: "Technician",
     description: "Technical repairs and maintenance",
     icon: Wrench,
   },
   {
     title: "Construction Workers",
+    filterValue: "Construction Worker",
     description: "Construction and building services",
     icon: HardHat,
   },
@@ -161,10 +162,152 @@ const workerCategories = [
 
 
 /* =========================================
+   JOB DATE HELPERS
+========================================= */
+
+function getJobTimestamp(job) {
+  const value =
+    job.createdAt ||
+    job.created_at ||
+    job.postedAt ||
+    job.posted_at ||
+    job.createdDate ||
+    job.dateCreated;
+
+  if (!value) return 0;
+
+  if (typeof value === "object" && value.seconds) {
+    return value.seconds * 1000;
+  }
+
+  if (typeof value === "object" && typeof value.toDate === "function") {
+    return value.toDate().getTime();
+  }
+
+  const timestamp = new Date(value).getTime();
+
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+function formatJobDate(job) {
+  const timestamp = getJobTimestamp(job);
+
+  if (!timestamp) return "Recently added";
+
+  return new Date(timestamp).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+
+/* =========================================
+   LATEST JOB CARD
+========================================= */
+
+function LatestJobCard({ job }) {
+  return (
+    <article className="latest-job-card">
+      <div className="latest-job-top">
+        <div className="latest-job-company-icon">
+          <Building2 size={25} />
+        </div>
+
+        <span className="latest-job-category">
+          {job.category || "Other"}
+        </span>
+      </div>
+
+      <div className="latest-job-body">
+        <h3>{job.title || "Untitled Job"}</h3>
+
+        <p className="latest-job-company">
+          <Building2 size={15} />
+          <span>{job.company || "Company not specified"}</span>
+        </p>
+
+        <div className="latest-job-info">
+          <span>
+            <MapPin size={16} />
+            {job.location || "Location not specified"}
+          </span>
+
+          <span>
+            <BriefcaseBusiness size={16} />
+            {job.type || "Not specified"}
+          </span>
+
+          <span>
+            <Wallet size={16} />
+            {job.salary || "Negotiable"}
+          </span>
+        </div>
+
+        <p className="latest-job-description">
+          {job.description || "View the job details for more information."}
+        </p>
+      </div>
+
+      <div className="latest-job-footer">
+        <span className="latest-job-date">
+          {formatJobDate(job)}
+        </span>
+
+        <Link to="/jobs" className="latest-job-view">
+          View Jobs <ArrowRight size={16} />
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+/* =========================================
+   LATEST JOB SLIDER
+========================================= */
+
+function LatestJobsSlider({ jobs }) {
+  if (!jobs.length) return null;
+
+  return (
+    <div className="latest-jobs-viewport">
+      <div className="latest-jobs-track">
+        {[0, 1].map((group) => (
+          <div
+            className="latest-jobs-group"
+            key={group}
+            aria-hidden={group === 1 ? "true" : undefined}
+          >
+            {jobs.map((job, index) => (
+              <LatestJobCard
+                key={`${group}-${job.id || index}`}
+                job={job}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* =========================================
    HOME PAGE
 ========================================= */
 
 function Home() {
+  const { jobs = [], loading, error } = usePublicJobs();
+
+  const latestJobs = useMemo(() => {
+    return [...jobs]
+      .filter((job) => {
+        return job.status === "Active" && !isJobExpired(job);
+      })
+      .sort((a, b) => {
+        return getJobTimestamp(b) - getJobTimestamp(a);
+      })
+      .slice(0, 3);
+  }, [jobs]);
+
   return (
     <main className="home-page">
 
@@ -172,16 +315,10 @@ function Home() {
       <SeasonThemes theme="snow" count={45} />
 
       {/* HERO SECTION */}
+
       <section className="hero-section">
         <div className="hero-container">
-
           <div className="hero-content">
-
-            <div className="hero-badge">
-              <span className="hero-badge-dot" />
-              Sri Lanka's Job & Skilled Worker Platform
-            </div>
-
             <h1 className="hero-title">
               Find the Right Job or
               <br />
@@ -190,7 +327,7 @@ function Home() {
 
             <p className="hero-description">
               Connect with skilled professionals or discover great job
-              opportunities — all in one place. JobMate makes finding
+              opportunities — all in one place. PattaJobs makes finding
               opportunities and connecting with people easier.
             </p>
 
@@ -205,45 +342,97 @@ function Home() {
                 <Users size={18} />
                 Find Skilled Workers
               </Link>
+
+              <Link
+                to="/register"
+                className="btn-secondary hero-join-button"
+              >
+                <UserPlus size={18} />
+                Join as a Worker
+                <ArrowRight size={17} />
+              </Link>
             </div>
-
-            <div className="hero-trust">
-              <div className="trust-item">
-                <ShieldCheck size={18} />
-                <span>Easy to Explore</span>
-              </div>
-
-              <div className="trust-item">
-                <CheckCircle2 size={18} />
-                <span>Simple Connections</span>
-              </div>
-            </div>
-
           </div>
 
-          {/* NEW LINE DRAWING ANIMATION */}
           <div className="hero-animation-area">
             <JobMateLineAnimation />
           </div>
+        </div>
+      </section>
 
+      {/* LATEST JOB VACANCIES */}
+
+      <section className="jobs-section">
+        <div className="section-container">
+          <div className="latest-jobs-heading">
+            <div>
+              <span className="section-tag">CAREER OPPORTUNITIES</span>
+
+              <h2>Latest Job Vacancies</h2>
+
+              <p>
+                Discover the newest job opportunities available on PattaJobs.
+              </p>
+            </div>
+
+            <Link to="/jobs" className="view-all-jobs">
+              View All Jobs <ArrowRight size={17} />
+            </Link>
+          </div>
+
+          {loading && (
+            <div className="latest-jobs-message">
+              <div className="latest-jobs-loader" />
+              <p>Loading latest vacancies...</p>
+            </div>
+          )}
+
+          {!loading && error && (
+            <div className="latest-jobs-message">
+              <p>Unable to load job vacancies right now.</p>
+              <Link to="/jobs">View all jobs</Link>
+            </div>
+          )}
+
+          {!loading && !error && latestJobs.length > 0 && (
+            <LatestJobsSlider jobs={latestJobs} />
+          )}
+
+          {!loading && !error && latestJobs.length === 0 && (
+            <div className="empty-jobs">
+              <div className="empty-jobs-icon">
+                <BriefcaseBusiness size={34} />
+              </div>
+
+              <h3>No Vacancies Available Yet</h3>
+
+              <p>
+                New job opportunities will appear here soon.
+                Please check back later.
+              </p>
+
+              <Link to="/jobs" className="btn-primary">
+                Explore Jobs <ArrowRight size={17} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
       {/* SERVICES */}
+
       <section className="services-section">
         <div className="section-container">
-
           <div className="section-heading">
             <span className="section-tag">WHAT WE OFFER</span>
             <h2>Everything You Need in One Place</h2>
             <p>
               Whether you are looking for a job or searching for skilled
-              professionals, JobMate makes the connection easier.
+              professionals, PattaJobs makes the connection easier.
             </p>
           </div>
 
           <div className="services-grid">
-
             <article className="service-card">
               <div className="service-icon">
                 <BriefcaseBusiness size={30} />
@@ -278,47 +467,14 @@ function Home() {
                 Find Workers <ArrowRight size={17} />
               </Link>
             </article>
-
           </div>
-        </div>
-      </section>
-
-      {/* LATEST JOBS */}
-      <section className="jobs-section">
-        <div className="section-container">
-
-          <div className="section-heading">
-            <span className="section-tag">CAREER OPPORTUNITIES</span>
-            <h2>Latest Job Vacancies</h2>
-            <p>
-              Explore new opportunities and take the next step in your career.
-            </p>
-          </div>
-
-          <div className="empty-jobs">
-            <div className="empty-jobs-icon">
-              <BriefcaseBusiness size={34} />
-            </div>
-
-            <h3>No Vacancies Available Yet</h3>
-
-            <p>
-              New job opportunities will appear here soon.
-              Please check back later.
-            </p>
-
-            <Link to="/jobs" className="btn-primary">
-              Explore Jobs <ArrowRight size={17} />
-            </Link>
-          </div>
-
         </div>
       </section>
 
       {/* WORKER CATEGORIES */}
+
       <section className="categories-section">
         <div className="section-container">
-
           <div className="section-heading">
             <span className="section-tag">SKILLED PROFESSIONALS</span>
             <h2>Find Workers by Category</h2>
@@ -333,7 +489,9 @@ function Home() {
 
               return (
                 <Link
-                  to="/workers"
+                  to={`/workers?category=${encodeURIComponent(
+                    category.filterValue
+                  )}`}
                   className="category-card"
                   key={category.title}
                 >
@@ -357,17 +515,24 @@ function Home() {
               Explore All Skilled Workers <ArrowRight size={17} />
             </Link>
           </div>
-
         </div>
       </section>
 
       {/* HOW IT WORKS */}
+
       <section className="how-section">
         <div className="section-container">
-
           <div className="section-heading">
             <span className="section-tag">SIMPLE PROCESS</span>
-            <h2>How JobMate Works</h2>
+
+            <h2>
+              How{" "}
+              <span className="home-logo-text">
+                Patta<span>Jobs</span>
+              </span>{" "}
+              Works
+            </h2>
+
             <p>
               Finding opportunities and skilled professionals has never
               been easier.
@@ -375,7 +540,6 @@ function Home() {
           </div>
 
           <div className="steps-grid">
-
             <article className="step-card">
               <div className="step-number">01</div>
               <div className="step-icon">
@@ -411,52 +575,6 @@ function Home() {
                 the skilled professional.
               </p>
             </article>
-
-          </div>
-        </div>
-      </section>
-
-      {/* JOIN AS WORKER */}
-      <section className="join-section">
-        <div className="section-container">
-
-          <div className="join-content">
-
-            <div className="join-text">
-              <span className="section-tag">JOIN OUR COMMUNITY</span>
-
-              <h2>
-                Are You a Skilled Worker?
-                <br />
-                Let People Discover Your Skills.
-              </h2>
-
-              <p>
-                Create your professional profile, showcase your experience,
-                and make it easier for people to find your services.
-              </p>
-
-              <Link to="/register" className="btn-primary">
-                <UserPlus size={18} />
-                Join as a Worker
-                <ArrowRight size={17} />
-              </Link>
-            </div>
-
-            <div className="join-visual">
-              <div className="join-icon-circle">
-                <Users size={65} />
-              </div>
-
-              <div className="join-floating-icon join-float-one">
-                <CheckCircle2 size={23} />
-              </div>
-
-              <div className="join-floating-icon join-float-two">
-                <BriefcaseBusiness size={23} />
-              </div>
-            </div>
-
           </div>
         </div>
       </section>

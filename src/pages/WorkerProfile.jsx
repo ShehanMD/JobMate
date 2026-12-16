@@ -97,6 +97,128 @@ const AVAILABILITY_OPTIONS = [
   "On-Call / Contract",
 ];
 
+const PROFILE_TEXT = {
+  en: {
+    back: "Back",
+    langBtn: "සිංහල",
+    loading: "Loading your profile...",
+    notFound: "Profile not found.",
+    backDash: "Back to Dashboard",
+    incompleteTitle: "Complete your worker profile",
+    incompleteDesc:
+      "Add your skills, experience, and contact details so clients can find and hire you on PattaJobs.",
+    updateProfile: "Update Profile",
+    memberSince: "Member Since",
+    verificationStatus: "Verification Status",
+    personalInfo: "Personal Information",
+    personalInfoSub: "Your account details and contact information",
+    editProfile: "Edit Profile",
+    email: "Email Address",
+    phone: "Phone Number",
+    district: "District",
+    dob: "Date of Birth",
+    gender: "Gender",
+    address: "Full Address",
+    notProvided: "Not provided",
+    profInfo: "Professional Information",
+    profInfoSub: "Your skills, work experience, and expected rates",
+    mainSkill: "Main Skill",
+    experience: "Experience",
+    years: "years",
+    otherSkills: "Other Skills",
+    qualifications: "Qualifications",
+    prevExp: "Previous Work Experience",
+    expectedRate: "Expected Salary / Rate",
+    availability: "Availability",
+    verifiedDate: "Verified Date",
+    notVerifiedYet: "Not verified yet",
+    accountOverview: "Account Overview",
+    accountOverviewSub: "Summary of your PattaJobs worker account",
+    accountStatus: "Account Status",
+    lastActive: "Last Active",
+    modalTitle: "Edit Worker Profile",
+    modalSub: "Update your personal and professional details.",
+    fullName: "Full Name",
+    phoneDigits: "Phone Number (10 Digits)",
+    selectDistrict: "Select District",
+    selectGender: "Select Gender",
+    male: "Male",
+    female: "Female",
+    other: "Other",
+    addressPlaceholder: "Enter home address",
+    selectSkill: "Select Main Skill",
+    expYears: "Experience (Years)",
+    expPlaceholder: "e.g., 3",
+    otherSkillsPlaceholder: "e.g., AC Repair, CCTV",
+    qualPlaceholder: "e.g., NVQ Level 4",
+    prevExpPlaceholder: "e.g., ABC Electricals",
+    ratePlaceholder: "e.g., Rs. 3,500 / day",
+    selectAvail: "Select Availability",
+    cancel: "Cancel",
+    save: "Save Changes",
+    saving: "Saving...",
+  },
+  si: {
+    back: "ආපසු",
+    langBtn: "English",
+    loading: "ඔබගේ ගිණුම පූරණය වෙමින්...",
+    notFound: "ගිණුම හමු නොවීය.",
+    backDash: "Dashboard වෙත යන්න",
+    incompleteTitle: "ඔබගේ ශිල්පී ගිණුම සම්පූර්ණ කරන්න",
+    incompleteDesc:
+      "පාරිභෝගිකයින්ට ඔබව පහසුවෙන් සොයා ගැනීමට ඔබගේ හැකියාවන්, පළපුරුද්ද සහ දුරකථන විස්තර ඇතුළත් කරන්න.",
+    updateProfile: "ගිණුම යාවත්කාලීන කරන්න",
+    memberSince: "සාමාජිකත්වය ලැබූ දිනය",
+    verificationStatus: "තහවුරු කිරීමේ තත්ත්වය",
+    personalInfo: "පෞද්ගලික තොරතුරු",
+    personalInfoSub: "ඔබගේ ගිණුම් විස්තර සහ සම්බන්ධ කර ගැනීමේ තොරතුරු",
+    editProfile: "ගිණුම සංස්කරණය",
+    email: "විද්‍යුත් තැපෑල (Email)",
+    phone: "දුරකථන අංකය",
+    district: "දිස්ත්‍රික්කය",
+    dob: "උපන් දිනය",
+    gender: "ස්ත්‍රී/පුරුෂ භාවය",
+    address: "ලිපිනය",
+    notProvided: "ඇතුළත් කර නැත",
+    profInfo: "වෘත්තීය තොරතුරු",
+    profInfoSub: "ඔබගේ හැකියාවන්, පළපුරුද්ද සහ අපේක්ෂිත ගාස්තු",
+    mainSkill: "ප්‍රධාන හැකියාව",
+    experience: "පළපුරුද්ද",
+    years: "වසර",
+    otherSkills: "වෙනත් හැකියාවන්",
+    qualifications: "සුදුසුකම්",
+    prevExp: "පෙර සේවා පළපුරුද්ද",
+    expectedRate: "අපේක්ෂිත වැටුප / ගාස්තුව",
+    availability: "සේවයට ලබා ගත හැකි කාලය",
+    verifiedDate: "තහවුරු කළ දිනය",
+    notVerifiedYet: "තවම තහවුරු කර නැත",
+    accountOverview: "ගිණුම් සාරාංශය",
+    accountOverviewSub: "ඔබගේ PattaJobs ශිල්පී ගිණුමේ සාරාංශය",
+    accountStatus: "ගිණුමේ තත්ත්වය",
+    lastActive: "අවසන් වරට සක්‍රීය වූයේ",
+    modalTitle: "ශිල්පී ගිණුම සංස්කරණය කරන්න",
+    modalSub: "ඔබගේ පෞද්ගලික සහ වෘත්තීය තොරතුරු යාවත්කාලීන කරන්න.",
+    fullName: "සම්පූර්ණ නම",
+    phoneDigits: "දුරකථන අංකය (ඉලක්කම් 10)",
+    selectDistrict: "දිස්ත්‍රික්කය තෝරන්න",
+    selectGender: "ස්ත්‍රී/පුරුෂ භාවය තෝරන්න",
+    male: "පුරුෂ",
+    female: "ස්ත්‍රී",
+    other: "වෙනත්",
+    addressPlaceholder: "නිවසේ ලිපිනය ඇතුළත් කරන්න",
+    selectSkill: "ප්‍රධාන හැකියාව තෝරන්න",
+    expYears: "පළපුරුද්ද (වසර)",
+    expPlaceholder: "උදා: 3",
+    otherSkillsPlaceholder: "උදා: AC අලුත්වැඩියා, CCTV",
+    qualPlaceholder: "උදා: NVQ Level 4",
+    prevExpPlaceholder: "උදා: ABC Electricals",
+    ratePlaceholder: "උදා: රු. 3,500 / දිනකට",
+    selectAvail: "ලබා ගත හැකි කාලය තෝරන්න",
+    cancel: "අවලංගු කරන්න",
+    save: "වෙනස්කම් සුරකින්න",
+    saving: "සුරකිමින් පවතී...",
+  },
+};
 
 // ======================================
 // FORMAT DATE
@@ -231,6 +353,9 @@ const buildWorkerProfile = (userData, firebaseUser) => {
 
 function WorkerProfile() {
   const navigate = useNavigate();
+
+  const lang = localStorage.getItem("worker_lang") || "en";
+  const t = PROFILE_TEXT[lang];
 
   const { currentUser, userData } = useAuth();
 
@@ -584,144 +709,83 @@ function WorkerProfile() {
 
   return (
     <div className="pj-profile-page">
-
       <div className="pj-profile-container">
-
         {/* BACK BUTTON */}
-
         <div className="pj-back-row">
-
           <button
             type="button"
             className="pj-back-btn"
             onClick={() => navigate("/worker-dashboard")}
           >
             <ArrowLeft size={16} />
-            <span>Back</span>
+            <span>{t.back}</span>
           </button>
-
         </div>
 
-
-        {/* SUCCESS MESSAGE */}
-
-        {success && (
-          <div className="pj-success-message">
-            {success}
-          </div>
-        )}
-
-
-        {/* ERROR MESSAGE */}
-
-        {error && (
-          <div className="pj-error-message">
-            {error}
-          </div>
-        )}
-
+        {success && <div className="pj-success-message">{success}</div>}
+        {error && <div className="pj-error-message">{error}</div>}
 
         {/* INCOMPLETE PROFILE BANNER */}
-
         {isProfileIncomplete && (
           <div className="pj-incomplete-banner">
-
             <div className="pj-incomplete-left">
-
               <div className="pj-incomplete-icon">
                 <AlertCircle size={20} />
               </div>
-
               <div>
-
-                <strong>
-                  Complete your worker profile
-                </strong>
-
-                <p>
-                  Add your skills, experience, and contact
-                  details so clients can find and hire you
-                  on PattaJobs.
-                </p>
-
+                <strong>{t.incompleteTitle}</strong>
+                <p>{t.incompleteDesc}</p>
               </div>
-
             </div>
-
 
             <button
               type="button"
               className="pj-complete-btn"
               onClick={openEditModal}
             >
-              Update Profile
+              {t.updateProfile}
             </button>
-
           </div>
         )}
 
-
         {/* HERO PROFILE CARD */}
-
         <section className="pj-hero-card">
-
           <div className="pj-hero-left">
-
             <div className="pj-avatar-wrap">
-
               <div className="pj-avatar-circle">
                 <User size={44} strokeWidth={2} />
               </div>
-
-              <span
-                className="pj-avatar-check"
-                title={worker.status}
-              >
+              <span className="pj-avatar-check" title={worker.status}>
                 <Check size={12} strokeWidth={3} />
               </span>
-
             </div>
 
-
             <div className="pj-hero-details">
-
               <span className="pj-active-pill">
-
                 <span className="pj-active-dot" />
-
                 {worker.status} • {worker.skill || "Skilled Worker"}
-
               </span>
 
               <h1>{worker.name}</h1>
 
-
               <div className="pj-hero-meta-list">
-
                 <div className="pj-hero-meta-item">
                   <Mail size={15} />
                   <span>{worker.email}</span>
                 </div>
-
                 <div className="pj-hero-meta-item">
                   <MapPin size={15} />
-
                   <span>
                     {worker.location
                       ? `${worker.location}, Sri Lanka`
                       : "Sri Lanka"}
                   </span>
                 </div>
-
               </div>
-
             </div>
-
           </div>
 
-
           <div className="pj-hero-divider" />
-
 
           <div
             className="pj-hero-right"
@@ -731,65 +795,34 @@ function WorkerProfile() {
               gap: "14px",
             }}
           >
-
             <div className="pj-member-since">
-
-              <Calendar
-                size={18}
-                className="pj-green-icon"
-              />
-
+              <Calendar size={18} className="pj-green-icon" />
               <div>
-                <span>Member Since</span>
-
-                <strong>
-                  {formatDate(worker.createdAt) || "N/A"}
-                </strong>
+                <span>{t.memberSince}</span>
+                <strong>{formatDate(worker.createdAt) || "N/A"}</strong>
               </div>
-
             </div>
 
-
             <div className="pj-member-since">
-
-              <ShieldCheck
-                size={18}
-                className="pj-green-icon"
-              />
-
+              <ShieldCheck size={18} className="pj-green-icon" />
               <div>
-                <span>Verification Status</span>
-
+                <span>{t.verificationStatus}</span>
                 <strong>{verificationStatus}</strong>
               </div>
-
             </div>
-
           </div>
-
         </section>
 
-
         {/* PERSONAL INFORMATION */}
-
         <section className="pj-card">
-
           <div className="pj-card-header">
-
             <div className="pj-card-title-group">
-
-              <User
-                size={21}
-                className="pj-green-icon"
-              />
-
+              <User size={21} className="pj-green-icon" />
               <div>
-                <h2>Personal Information</h2>
-                <p>Your account details and contact information</p>
+                <h2>{t.personalInfo}</h2>
+                <p>{t.personalInfoSub}</p>
               </div>
-
             </div>
-
 
             <button
               type="button"
@@ -797,329 +830,243 @@ function WorkerProfile() {
               onClick={openEditModal}
             >
               <Pencil size={15} />
-              <span>Edit Profile</span>
+              <span>{t.editProfile}</span>
             </button>
-
           </div>
 
-
           <div className="pj-info-grid">
-
             <div className="pj-info-item">
               <Mail size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Email Address</span>
+                <span>{t.email}</span>
                 <strong>{worker.email}</strong>
               </div>
             </div>
 
-
             <div className="pj-info-item">
               <Phone size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Phone Number</span>
-
+                <span>{t.phone}</span>
                 <strong className={!safeText(worker.phone) ? "pj-muted" : ""}>
-                  {safeText(worker.phone) || "Not provided"}
+                  {safeText(worker.phone) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <MapPin size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>District</span>
-
-                <strong className={!safeText(worker.location) ? "pj-muted" : ""}>
-                  {safeText(worker.location) || "Not provided"}
+                <span>{t.district}</span>
+                <strong
+                  className={!safeText(worker.location) ? "pj-muted" : ""}
+                >
+                  {safeText(worker.location) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <Calendar size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Date of Birth</span>
-
-                <strong className={!safeText(worker.dateOfBirth) ? "pj-muted" : ""}>
-                  {formatDate(worker.dateOfBirth) || "Not provided"}
+                <span>{t.dob}</span>
+                <strong
+                  className={!safeText(worker.dateOfBirth) ? "pj-muted" : ""}
+                >
+                  {formatDate(worker.dateOfBirth) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <User size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Gender</span>
-
+                <span>{t.gender}</span>
                 <strong className={!safeText(worker.gender) ? "pj-muted" : ""}>
-                  {safeText(worker.gender) || "Not provided"}
+                  {safeText(worker.gender) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
-
               <div className="pj-info-text">
-                <span>Full Address</span>
-
+                <span>{t.address}</span>
                 <strong className={!safeText(worker.address) ? "pj-muted" : ""}>
-                  {safeText(worker.address) || "Not provided"}
+                  {safeText(worker.address) || t.notProvided}
                 </strong>
               </div>
-
             </div>
-
           </div>
-
         </section>
 
-
         {/* PROFESSIONAL INFORMATION */}
-
         <section className="pj-card">
-
           <div className="pj-card-header">
-
             <div className="pj-card-title-group">
-
-              <Briefcase
-                size={21}
-                className="pj-green-icon"
-              />
-
+              <Briefcase size={21} className="pj-green-icon" />
               <div>
-                <h2>Professional Information</h2>
-                <p>Your skills, work experience, and expected rates</p>
+                <h2>{t.profInfo}</h2>
+                <p>{t.profInfoSub}</p>
               </div>
-
             </div>
-
           </div>
 
-
           <div className="pj-info-grid">
-
             <div className="pj-info-item">
               <Briefcase size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Main Skill</span>
-
+                <span>{t.mainSkill}</span>
                 <strong className={!safeText(worker.skill) ? "pj-muted" : ""}>
-                  {safeText(worker.skill) || "Not provided"}
+                  {safeText(worker.skill) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <Clock size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Experience</span>
-
-                <strong className={!safeText(worker.experienceYears) ? "pj-muted" : ""}>
+                <span>{t.experience}</span>
+                <strong
+                  className={
+                    !safeText(worker.experienceYears) ? "pj-muted" : ""
+                  }
+                >
                   {safeText(worker.experienceYears)
-                    ? `${worker.experienceYears} years`
-                    : "Not provided"}
+                    ? `${worker.experienceYears} ${t.years}`
+                    : t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <Award size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Other Skills</span>
-
+                <span>{t.otherSkills}</span>
                 <strong className={!safeText(worker.skills) ? "pj-muted" : ""}>
-                  {safeText(worker.skills) || "Not provided"}
+                  {safeText(worker.skills) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <FileText size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Qualifications</span>
-
-                <strong className={!safeText(worker.qualifications) ? "pj-muted" : ""}>
-                  {safeText(worker.qualifications) || "Not provided"}
+                <span>{t.qualifications}</span>
+                <strong
+                  className={!safeText(worker.qualifications) ? "pj-muted" : ""}
+                >
+                  {safeText(worker.qualifications) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <Briefcase size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Previous Work Experience</span>
-
-                <strong className={!safeText(worker.workExperience) ? "pj-muted" : ""}>
-                  {safeText(worker.workExperience) || "Not provided"}
+                <span>{t.prevExp}</span>
+                <strong
+                  className={!safeText(worker.workExperience) ? "pj-muted" : ""}
+                >
+                  {safeText(worker.workExperience) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <BarChart3 size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Expected Salary / Rate</span>
-
-                <strong className={!safeText(worker.expectedSalary) ? "pj-muted" : ""}>
-                  {safeText(worker.expectedSalary) || "Not provided"}
+                <span>{t.expectedRate}</span>
+                <strong
+                  className={!safeText(worker.expectedSalary) ? "pj-muted" : ""}
+                >
+                  {safeText(worker.expectedSalary) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <Calendar size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Availability</span>
-
-                <strong className={!safeText(worker.availability) ? "pj-muted" : ""}>
-                  {safeText(worker.availability) || "Not provided"}
+                <span>{t.availability}</span>
+                <strong
+                  className={!safeText(worker.availability) ? "pj-muted" : ""}
+                >
+                  {safeText(worker.availability) || t.notProvided}
                 </strong>
               </div>
             </div>
-
 
             <div className="pj-info-item">
               <ShieldCheck size={19} className="pj-info-icon" />
-
               <div className="pj-info-text">
-                <span>Verified Date</span>
-
-                <strong className={!safeText(worker.verifiedAt) ? "pj-muted" : ""}>
-                  {formatDate(worker.verifiedAt) || "Not verified yet"}
+                <span>{t.verifiedDate}</span>
+                <strong
+                  className={!safeText(worker.verifiedAt) ? "pj-muted" : ""}
+                >
+                  {formatDate(worker.verifiedAt) || t.notVerifiedYet}
                 </strong>
               </div>
             </div>
-
           </div>
-
         </section>
 
-
         {/* ACCOUNT OVERVIEW */}
-
         <section className="pj-card">
-
           <div className="pj-card-header">
-
             <div className="pj-card-title-group">
-
-              <BarChart3
-                size={21}
-                className="pj-green-icon"
-              />
-
+              <BarChart3 size={21} className="pj-green-icon" />
               <div>
-                <h2>Account Overview</h2>
-                <p>Summary of your PattaJobs worker account</p>
+                <h2>{t.accountOverview}</h2>
+                <p>{t.accountOverviewSub}</p>
               </div>
-
             </div>
-
           </div>
 
-
           <div className="pj-kpi-grid">
-
             <div className="pj-kpi-card">
-
               <div className="pj-kpi-icon-circle">
                 <CheckCircle2 size={20} />
               </div>
-
               <div className="pj-kpi-text">
                 <strong>{worker.status}</strong>
-                <span>Account Status</span>
+                <span>{t.accountStatus}</span>
               </div>
-
             </div>
 
-
             <div className="pj-kpi-card">
-
               <div className="pj-kpi-icon-circle">
                 <ShieldCheck size={20} />
               </div>
-
               <div className="pj-kpi-text">
                 <strong>{verificationStatus}</strong>
-                <span>Verification Status</span>
+                <span>{t.verificationStatus}</span>
               </div>
-
             </div>
 
-
             <div className="pj-kpi-card">
-
               <div className="pj-kpi-icon-circle">
                 <Clock size={20} />
               </div>
-
               <div className="pj-kpi-text">
-                <strong>
-                  {formatDate(worker.lastActive) || "N/A"}
-                </strong>
-
-                <span>Last Active</span>
+                <strong>{formatDate(worker.lastActive) || "N/A"}</strong>
+                <span>{t.lastActive}</span>
               </div>
-
             </div>
-
           </div>
-
         </section>
-
       </div>
 
-
       {/* EDIT PROFILE MODAL */}
-
       {isEditOpen && (
-
-        <div
-          className="pj-modal-overlay"
-          onClick={closeEditModal}
-        >
-
+        <div className="pj-modal-overlay" onClick={closeEditModal}>
           <div
             className="pj-modal-card"
             onClick={(event) => event.stopPropagation()}
           >
-
             <div className="pj-modal-header">
-
               <div>
-                <h2>Edit Worker Profile</h2>
-
-                <p>
-                  Update your personal and professional details.
-                </p>
+                <h2>{t.modalTitle}</h2>
+                <p>{t.modalSub}</p>
               </div>
-
-
               <button
                 type="button"
                 className="pj-modal-close-btn"
@@ -1128,23 +1075,12 @@ function WorkerProfile() {
               >
                 <X size={20} />
               </button>
-
             </div>
 
-
-            <form
-              className="pj-modal-form"
-              onSubmit={handleSave}
-            >
-
+            <form className="pj-modal-form" onSubmit={handleSave}>
               <div className="pj-form-grid">
-
-                {/* NAME */}
-
                 <div className="pj-form-group">
-
-                  <label>Full Name</label>
-
+                  <label>{t.fullName}</label>
                   <input
                     name="name"
                     value={formData.name || ""}
@@ -1152,32 +1088,20 @@ function WorkerProfile() {
                     required
                     disabled={saving}
                   />
-
                 </div>
 
-
-                {/* EMAIL */}
-
                 <div className="pj-form-group">
-
-                  <label>Email Address</label>
-
+                  <label>{t.email}</label>
                   <input
                     type="email"
                     value={formData.email || ""}
                     disabled
                     className="pj-input-disabled"
                   />
-
                 </div>
 
-
-                {/* PHONE */}
-
                 <div className="pj-form-group">
-
-                  <label>Phone Number (10 Digits)</label>
-
+                  <label>{t.phoneDigits}</label>
                   <input
                     type="tel"
                     name="phone"
@@ -1187,52 +1111,30 @@ function WorkerProfile() {
                     placeholder="07XXXXXXXX"
                     disabled={saving}
                   />
-
                   {phoneError && (
-                    <span className="pj-field-error">
-                      {phoneError}
-                    </span>
+                    <span className="pj-field-error">{phoneError}</span>
                   )}
-
                 </div>
 
-
-                {/* DISTRICT */}
-
                 <div className="pj-form-group">
-
-                  <label>District</label>
-
+                  <label>{t.district}</label>
                   <select
                     name="location"
                     value={formData.location || ""}
                     onChange={handleChange}
                     disabled={saving}
                   >
-                    <option value="">
-                      Select District
-                    </option>
-
+                    <option value="">{t.selectDistrict}</option>
                     {SRI_LANKA_DISTRICTS.map((district) => (
-                      <option
-                        key={district}
-                        value={district}
-                      >
+                      <option key={district} value={district}>
                         {district}
                       </option>
                     ))}
-
                   </select>
-
                 </div>
 
-
-                {/* DATE OF BIRTH */}
-
                 <div className="pj-form-group">
-
-                  <label>Date of Birth</label>
-
+                  <label>{t.dob}</label>
                   <input
                     type="date"
                     name="dateOfBirth"
@@ -1240,204 +1142,125 @@ function WorkerProfile() {
                     onChange={handleChange}
                     disabled={saving}
                   />
-
                 </div>
 
-
-                {/* GENDER */}
-
                 <div className="pj-form-group">
-
-                  <label>Gender</label>
-
+                  <label>{t.gender}</label>
                   <select
                     name="gender"
                     value={formData.gender || ""}
                     onChange={handleChange}
                     disabled={saving}
                   >
-                    <option value="">
-                      Select Gender
-                    </option>
-
-                    <option value="Male">Male</option>
-
-                    <option value="Female">Female</option>
-
-                    <option value="Other">Other</option>
-
+                    <option value="">{t.selectGender}</option>
+                    <option value="Male">{t.male}</option>
+                    <option value="Female">{t.female}</option>
+                    <option value="Other">{t.other}</option>
                   </select>
-
                 </div>
 
-
-                {/* ADDRESS */}
-
                 <div className="pj-form-group">
-
-                  <label>Full Address</label>
-
+                  <label>{t.address}</label>
                   <input
                     name="address"
                     value={formData.address || ""}
                     onChange={handleChange}
-                    placeholder="Enter home address"
+                    placeholder={t.addressPlaceholder}
                     disabled={saving}
                   />
-
                 </div>
 
-
-                {/* MAIN SKILL */}
-
                 <div className="pj-form-group">
-
-                  <label>Main Skill</label>
-
+                  <label>{t.mainSkill}</label>
                   <select
                     name="skill"
                     value={formData.skill || ""}
                     onChange={handleChange}
                     disabled={saving}
                   >
-                    <option value="">
-                      Select Main Skill
-                    </option>
-
+                    <option value="">{t.selectSkill}</option>
                     {WORKER_SKILLS.map((skill) => (
-                      <option
-                        key={skill}
-                        value={skill}
-                      >
+                      <option key={skill} value={skill}>
                         {skill}
                       </option>
                     ))}
-
                   </select>
-
                 </div>
 
-
-                {/* EXPERIENCE */}
-
                 <div className="pj-form-group">
-
-                  <label>Experience (Years)</label>
-
+                  <label>{t.expYears}</label>
                   <input
                     type="number"
                     name="experienceYears"
                     value={formData.experienceYears ?? ""}
                     onChange={handleChange}
                     min="0"
-                    placeholder="e.g., 3"
+                    placeholder={t.expPlaceholder}
                     disabled={saving}
                   />
-
                 </div>
 
-
-                {/* OTHER SKILLS */}
-
                 <div className="pj-form-group">
-
-                  <label>Other Skills</label>
-
+                  <label>{t.otherSkills}</label>
                   <input
                     name="skills"
                     value={formData.skills || ""}
                     onChange={handleChange}
-                    placeholder="e.g., AC Repair, CCTV"
+                    placeholder={t.otherSkillsPlaceholder}
                     disabled={saving}
                   />
-
                 </div>
 
-
-                {/* QUALIFICATIONS */}
-
                 <div className="pj-form-group">
-
-                  <label>Qualifications</label>
-
+                  <label>{t.qualifications}</label>
                   <input
                     name="qualifications"
                     value={formData.qualifications || ""}
                     onChange={handleChange}
-                    placeholder="e.g., NVQ Level 4"
+                    placeholder={t.qualPlaceholder}
                     disabled={saving}
                   />
-
                 </div>
 
-
-                {/* WORK EXPERIENCE */}
-
                 <div className="pj-form-group">
-
-                  <label>Previous Work Experience</label>
-
+                  <label>{t.prevExp}</label>
                   <input
                     name="workExperience"
                     value={formData.workExperience || ""}
                     onChange={handleChange}
-                    placeholder="e.g., ABC Electricals"
+                    placeholder={t.prevExpPlaceholder}
                     disabled={saving}
                   />
-
                 </div>
 
-
-                {/* EXPECTED RATE */}
-
                 <div className="pj-form-group">
-
-                  <label>Expected Salary / Rate</label>
-
+                  <label>{t.expectedRate}</label>
                   <input
                     name="expectedSalary"
                     value={formData.expectedSalary || ""}
                     onChange={handleChange}
-                    placeholder="e.g., Rs. 3,500 / day"
+                    placeholder={t.ratePlaceholder}
                     disabled={saving}
                   />
-
                 </div>
 
-
-                {/* AVAILABILITY */}
-
                 <div className="pj-form-group">
-
-                  <label>Availability</label>
-
+                  <label>{t.availability}</label>
                   <select
                     name="availability"
                     value={formData.availability || ""}
                     onChange={handleChange}
                     disabled={saving}
                   >
-                    <option value="">
-                      Select Availability
-                    </option>
-
+                    <option value="">{t.selectAvail}</option>
                     {AVAILABILITY_OPTIONS.map((option) => (
-                      <option
-                        key={option}
-                        value={option}
-                      >
+                      <option key={option} value={option}>
                         {option}
                       </option>
                     ))}
-
                   </select>
-
                 </div>
-
               </div>
-
-
-              {/* SAVE ERROR */}
 
               {error && (
                 <div className="auth-error" role="alert">
@@ -1445,41 +1268,27 @@ function WorkerProfile() {
                 </div>
               )}
 
-
-              {/* MODAL FOOTER */}
-
               <div className="pj-modal-footer">
-
                 <button
                   type="button"
                   className="pj-btn-cancel"
                   onClick={closeEditModal}
                   disabled={saving}
                 >
-                  Cancel
+                  {t.cancel}
                 </button>
-
-
                 <button
                   type="submit"
                   className="pj-btn-save"
                   disabled={saving}
                 >
-                  {saving
-                    ? "Saving..."
-                    : "Save Changes"}
+                  {saving ? t.saving : t.save}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         </div>
-
       )}
-
     </div>
   );
 }
