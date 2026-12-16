@@ -1,3 +1,4 @@
+
 import {
   createContext,
   useContext,
@@ -65,7 +66,6 @@ const getSocialProvider = (providerName) => {
   if (providerName === "facebook") {
     const provider = new FacebookAuthProvider();
 
-    // Request user's email from Facebook.
     provider.addScope("email");
 
     provider.setCustomParameters({
@@ -76,6 +76,15 @@ const getSocialProvider = (providerName) => {
   }
 
   throw new Error("UNSUPPORTED_PROVIDER");
+};
+
+
+// ======================================
+// PROFILE PHOTO URL
+// ======================================
+
+const getUserPhotoURL = (user) => {
+  return user?.photoURL || "";
 };
 
 
@@ -105,7 +114,7 @@ const createUserProfile = async (
 
       email: user.email || "",
 
-      photoURL: user.photoURL || "",
+      photoURL: getUserPhotoURL(user),
 
       role: role === "worker" ? "worker" : "user",
 
@@ -151,6 +160,11 @@ const createUserProfile = async (
       updates.lastActive = null;
     }
 
+    // Only fill missing profile photo.
+    if (!existingData.photoURL && user.photoURL) {
+      updates.photoURL = user.photoURL;
+    }
+
     if (Object.keys(updates).length > 0) {
       updates.updatedAt = serverTimestamp();
 
@@ -163,6 +177,49 @@ const createUserProfile = async (
   return updatedSnapshot.exists()
     ? updatedSnapshot.data()
     : null;
+};
+
+
+// ======================================
+// SYNC PROFILE PHOTO
+// ======================================
+
+const syncProfilePhoto = async (user, profile) => {
+  if (!user) return profile;
+
+  const existingPhoto = profile?.photoURL || "";
+  const providerPhoto = getUserPhotoURL(user);
+
+  // Keep an existing custom profile photo.
+  if (existingPhoto || !providerPhoto) {
+    return {
+      ...profile,
+      photoURL: existingPhoto,
+    };
+  }
+
+  try {
+    const userRef = doc(db, "users", user.uid);
+
+    await updateDoc(userRef, {
+      photoURL: providerPhoto,
+      updatedAt: serverTimestamp(),
+    });
+
+    return {
+      ...profile,
+      photoURL: providerPhoto,
+    };
+
+  } catch (error) {
+    console.error("Profile photo sync failed:", error);
+
+    // Still use provider photo in the current session.
+    return {
+      ...profile,
+      photoURL: providerPhoto,
+    };
+  }
 };
 
 
@@ -184,8 +241,22 @@ const getAccountDetails = async (user) => {
     : null;
 
   if (admin) {
+    const adminProfile = profile || {
+      uid: user.uid,
+      name: user.displayName || "Admin",
+      email: user.email || "",
+      photoURL: getUserPhotoURL(user),
+      role: "admin",
+      status: "Active",
+    };
+
+    const syncedProfile = await syncProfilePhoto(
+      user,
+      adminProfile
+    );
+
     return {
-      profile,
+      profile: syncedProfile,
       isAdmin: true,
     };
   }
@@ -200,8 +271,13 @@ const getAccountDetails = async (user) => {
     throw new Error("ACCOUNT_INACTIVE");
   }
 
+  const syncedProfile = await syncProfilePhoto(
+    user,
+    profile
+  );
+
   return {
-    profile,
+    profile: syncedProfile,
     isAdmin: false,
   };
 };
@@ -241,7 +317,10 @@ const recordUserLogin = async (user) => {
     await batch.commit();
 
   } catch (error) {
-    console.error("Login activity tracking failed:", error);
+    console.error(
+      "Login activity tracking failed:",
+      error
+    );
   }
 };
 
@@ -439,8 +518,6 @@ export function AuthProvider({ children }) {
         throw new Error("ACCOUNT_ALREADY_REGISTERED");
       }
 
-      // Send verification email if the provider
-      // has not verified the email address.
       if (!user.emailVerified) {
         await sendEmailVerification(
           user,
@@ -575,7 +652,6 @@ export function AuthProvider({ children }) {
 
     await reload(user);
 
-    // Refresh Firebase ID token claims.
     await getIdToken(user, true);
 
     const verified = user.emailVerified;
