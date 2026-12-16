@@ -368,7 +368,7 @@ function Home() {
             <div>
               <span className="section-tag">CAREER OPPORTUNITIES</span>
 
-              <h2>Latest Job Vacancies</h2>
+              <h2>Our Latest Job Vacancies</h2>
 
               <p>
                 Discover the newest job opportunities available on PattaJobs.
