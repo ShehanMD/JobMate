@@ -18,6 +18,7 @@ import {
   Droplets,
   ShieldCheck,
 } from "lucide-react";
+import SeasonThemes from "../components/SeasonThemes";
 import "./Home.css";
 
 
@@ -158,6 +159,7 @@ const workerCategories = [
   },
 ];
 
+
 /* =========================================
    HOME PAGE
 ========================================= */
@@ -165,6 +167,9 @@ const workerCategories = [
 function Home() {
   return (
     <main className="home-page">
+
+      {/* WINTER SNOWFALL ANIMATION */}
+      <SeasonThemes theme="snow" count={45} />
 
       {/* HERO SECTION */}
       <section className="hero-section">
@@ -190,7 +195,7 @@ function Home() {
             </p>
 
             <div className="hero-buttons">
-              <Link to="/jobs" className="btn-primary" >
+              <Link to="/jobs" className="btn-primary">
                 <Search size={18} />
                 Browse Jobs
                 <ArrowRight size={17} />
@@ -456,7 +461,6 @@ function Home() {
         </div>
       </section>
 
-    
     </main>
   );
 }
