@@ -444,3 +444,118 @@
     font-size: 16px;
   }
 }
+
+/* ======================================
+   RICH TEXT DISPLAY
+====================================== */
+
+.rich-text-display {
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.rich-text-display p {
+  margin: 0 0 12px;
+}
+
+.rich-text-display p:last-child {
+  margin-bottom: 0;
+}
+
+.rich-text-display h2,
+.rich-text-display h3,
+.rich-text-display h4 {
+  margin: 18px 0 10px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.rich-text-display ul,
+.rich-text-display ol {
+  padding-left: 26px;
+  margin: 12px 0;
+}
+
+.rich-text-display ul {
+  list-style-type: disc;
+}
+
+.rich-text-display ol {
+  list-style-type: decimal;
+}
+
+.rich-text-display li {
+  margin-bottom: 7px;
+  padding-left: 3px;
+}
+
+.rich-text-display strong,
+.rich-text-display b {
+  font-weight: 700;
+}
+
+.rich-text-display em,
+.rich-text-display i {
+  font-style: italic;
+}
+
+.rich-text-display u {
+  text-decoration: underline;
+}
+
+.rich-text-display a {
+  color: #15803d;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+.rich-text-display blockquote {
+  border-left: 3px solid #16a34a;
+  padding: 10px 15px;
+  margin: 14px 0;
+  background: #f0fdf4;
+  border-radius: 4px;
+}
+
+/* ======================================
+   APPLY NOW BUTTON
+====================================== */
+
+.public-job-apply-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 20px;
+  padding: 13px 20px;
+
+  background: #16a34a;
+  color: #ffffff;
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.public-job-apply-button:hover {
+  background: #15803d;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.public-job-apply-button:focus-visible {
+  outline: 3px solid rgba(22, 163, 74, 0.35);
+  outline-offset: 3px;
+}

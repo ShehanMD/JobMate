@@ -205,6 +205,7 @@ const JOB_TYPES = [
   "Internship",
   "Contract",
   "Freelance",
+  "Government",
 ];
 
 // ========================================

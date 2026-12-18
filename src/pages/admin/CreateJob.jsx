@@ -9,6 +9,7 @@ import {
 
 import "./CreateJob.css";
 import DistrictDropdown from "../../components/common/DistrictDropdown";
+import RichTextEditor from "../../components/common/RichTextEditor";
 
 import {
   createJob,
@@ -20,9 +21,7 @@ import {
   validateJobImage,
 } from "../../services/cloudinaryService";
 
-// ========================================
-// JOB CATEGORIES
-// ========================================
+import { sanitizeRichText } from "../../utils/richText";
 
 const JOB_CATEGORIES = [
   "IT-Sware/DB/QA/Web/Graphics/GIS",
@@ -58,21 +57,14 @@ const JOB_CATEGORIES = [
   "Imports/Exports",
 ];
 
-// ========================================
-// JOB TYPES
-// ========================================
-
 const JOB_TYPES = [
   "Full-time",
   "Part-time",
   "Internship",
   "Contract",
   "Freelance",
+  "Government",
 ];
-
-// ========================================
-// CREATE JOB
-// ========================================
 
 function CreateJob() {
   const navigate = useNavigate();
@@ -91,6 +83,8 @@ function CreateJob() {
     keywords: "",
     seoTitle: "",
     seoDescription: "",
+    applicationType: "",
+    applicationLink: "",
   });
 
   const [jobImage, setJobImage] = useState(null);
@@ -100,10 +94,6 @@ function CreateJob() {
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
-  // ========================================
-  // CLEANUP IMAGE PREVIEW URL
-  // ========================================
-
   useEffect(() => {
     return () => {
       if (imagePreview) {
@@ -111,10 +101,6 @@ function CreateJob() {
       }
     };
   }, [imagePreview]);
-
-  // ========================================
-  // HANDLE FORM INPUTS
-  // ========================================
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -127,9 +113,14 @@ function CreateJob() {
     setMessage("");
   };
 
-  // ========================================
-  // HANDLE IMAGE SELECTION
-  // ========================================
+  const handleRichTextChange = (name, value) => {
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: sanitizeRichText(value),
+    }));
+
+    setMessage("");
+  };
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
@@ -156,10 +147,6 @@ function CreateJob() {
     setImagePreview(URL.createObjectURL(file));
   };
 
-  // ========================================
-  // REMOVE SELECTED IMAGE
-  // ========================================
-
   const handleRemoveImage = () => {
     setJobImage(null);
     setImagePreview("");
@@ -170,10 +157,6 @@ function CreateJob() {
 
     setMessage("");
   };
-
-  // ========================================
-  // VALIDATE FORM
-  // ========================================
 
   const validateForm = (status) => {
     if (status === "Active") {
@@ -191,7 +174,6 @@ function CreateJob() {
         setMessage(
           "Please fill in all required fields before publishing."
         );
-
         return false;
       }
     }
@@ -207,9 +189,56 @@ function CreateJob() {
     return true;
   };
 
-  // ========================================
-  // SAVE JOB
-  // ========================================
+  // Validate application details
+  const validateApplicationDetails = () => {
+    const value = formData.applicationLink.trim();
+
+    // Application details are optional
+    if (!value && !formData.applicationType) {
+      return true;
+    }
+
+    if (!value && formData.applicationType) {
+      setMessage("Please enter an application email or website link.");
+      return false;
+    }
+
+    if (value && !formData.applicationType) {
+      setMessage("Please select an application method.");
+      return false;
+    }
+
+    if (formData.applicationType === "Email") {
+      const email = value.replace(/^mailto:/i, "");
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setMessage("Please enter a valid application email address.");
+        return false;
+      }
+    }
+
+    if (formData.applicationType === "Website") {
+      try {
+        const website = /^https?:\/\//i.test(value)
+          ? value
+          : `https://${value}`;
+
+        const parsedUrl = new URL(website);
+
+        if (
+          !["http:", "https:"].includes(parsedUrl.protocol) ||
+          !parsedUrl.hostname.includes(".")
+        ) {
+          throw new Error("Invalid URL");
+        }
+      } catch {
+        setMessage("Please enter a valid application website URL.");
+        return false;
+      }
+    }
+
+    return true;
+  };
 
   const handleSaveJob = async (status) => {
     if (saving) return;
@@ -217,13 +246,13 @@ function CreateJob() {
     setMessage("");
 
     if (!validateForm(status)) return;
+    if (!validateApplicationDetails()) return;
 
     try {
       setSaving(true);
 
       let imageUrl = "";
 
-      // Upload selected image to Cloudinary.
       if (jobImage) {
         setUploadingImage(true);
 
@@ -236,14 +265,30 @@ function CreateJob() {
         setUploadingImage(false);
       }
 
-      // Save job details and image URL to Firestore.
-      await createJob(
-        {
-          ...formData,
-          imageUrl,
-        },
-        status
-      );
+      // Prepare application link
+      const applicationValue = formData.applicationLink.trim();
+
+      let applicationLink = "";
+
+      if (applicationValue && formData.applicationType === "Email") {
+        applicationLink = applicationValue.replace(/^mailto:/i, "");
+      }
+
+      if (applicationValue && formData.applicationType === "Website") {
+        applicationLink = /^https?:\/\//i.test(applicationValue)
+          ? applicationValue
+          : `https://${applicationValue}`;
+      }
+
+      const jobData = {
+        ...formData,
+        description: sanitizeRichText(formData.description),
+        requirements: sanitizeRichText(formData.requirements),
+        applicationLink,
+        imageUrl,
+      };
+
+      await createJob(jobData, status);
 
       alert(
         status === "Draft"
@@ -267,19 +312,10 @@ function CreateJob() {
     }
   };
 
-  // ========================================
-  // CANCEL
-  // ========================================
-
   const handleCancel = () => {
     if (saving) return;
-
     navigate("/admin/jobs");
   };
-
-  // ========================================
-  // RENDER
-  // ========================================
 
   return (
     <div className="create-job-page">
@@ -301,10 +337,8 @@ function CreateJob() {
           <div className="create-job-grid">
 
             {/* JOB TITLE */}
-
             <div className="create-job-field">
               <label htmlFor="jobTitle">Job Title *</label>
-
               <input
                 id="jobTitle"
                 type="text"
@@ -318,10 +352,8 @@ function CreateJob() {
             </div>
 
             {/* COMPANY NAME */}
-
             <div className="create-job-field">
               <label htmlFor="company">Company Name *</label>
-
               <input
                 id="company"
                 type="text"
@@ -335,10 +367,8 @@ function CreateJob() {
             </div>
 
             {/* LOCATION */}
-
             <div className="create-job-field">
               <label>Location *</label>
-
               <DistrictDropdown
                 name="location"
                 value={formData.location}
@@ -349,10 +379,8 @@ function CreateJob() {
             </div>
 
             {/* JOB TYPE */}
-
             <div className="create-job-field">
               <label htmlFor="jobType">Job Type *</label>
-
               <select
                 id="jobType"
                 name="type"
@@ -362,7 +390,6 @@ function CreateJob() {
                 disabled={saving}
               >
                 <option value="">Select job type</option>
-
                 {JOB_TYPES.map((type) => (
                   <option key={type} value={type}>
                     {type}
@@ -372,10 +399,8 @@ function CreateJob() {
             </div>
 
             {/* SALARY */}
-
             <div className="create-job-field">
               <label htmlFor="salary">Salary *</label>
-
               <input
                 id="salary"
                 type="text"
@@ -389,10 +414,8 @@ function CreateJob() {
             </div>
 
             {/* CATEGORY */}
-
             <div className="create-job-field">
               <label htmlFor="category">Category *</label>
-
               <select
                 id="category"
                 name="category"
@@ -402,7 +425,6 @@ function CreateJob() {
                 disabled={saving}
               >
                 <option value="">Select category</option>
-
                 {JOB_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
                     {category}
@@ -412,46 +434,32 @@ function CreateJob() {
             </div>
 
             {/* JOB DESCRIPTION */}
-
             <div className="create-job-field full-width">
-              <label htmlFor="description">
-                Job Description *
-              </label>
-
-              <textarea
-                id="description"
-                rows="5"
-                name="description"
+              <RichTextEditor
+                label="Job Description *"
                 value={formData.description}
-                onChange={handleChange}
+                onChange={(value) =>
+                  handleRichTextChange("description", value)
+                }
                 placeholder="Describe the job role..."
-                required
                 disabled={saving}
               />
             </div>
 
             {/* REQUIREMENTS */}
-
             <div className="create-job-field full-width">
-              <label htmlFor="requirements">
-                Requirements
-              </label>
-
-              <textarea
-                id="requirements"
-                rows="5"
-                name="requirements"
+              <RichTextEditor
+                label="Requirements"
                 value={formData.requirements}
-                onChange={handleChange}
+                onChange={(value) =>
+                  handleRichTextChange("requirements", value)
+                }
                 placeholder="Enter job requirements..."
                 disabled={saving}
               />
             </div>
 
-            {/* ======================================
-    SEO SETTINGS
-====================================== */}
-
+            {/* SEO SETTINGS */}
             <div className="create-job-field full-width seo-settings">
 
               <div className="seo-heading">
@@ -461,10 +469,7 @@ function CreateJob() {
                 </p>
               </div>
 
-              <label htmlFor="keywords">
-                SEO Keywords
-              </label>
-
+              <label htmlFor="keywords">SEO Keywords</label>
               <textarea
                 id="keywords"
                 name="keywords"
@@ -479,11 +484,7 @@ function CreateJob() {
                 Enter relevant keywords separated by commas.
               </small>
 
-
-              <label htmlFor="seoTitle">
-                SEO Page Title
-              </label>
-
+              <label htmlFor="seoTitle">SEO Page Title</label>
               <input
                 id="seoTitle"
                 type="text"
@@ -495,11 +496,7 @@ function CreateJob() {
                 disabled={saving}
               />
 
-
-              <label htmlFor="seoDescription">
-                SEO Description
-              </label>
-
+              <label htmlFor="seoDescription">SEO Description</label>
               <textarea
                 id="seoDescription"
                 name="seoDescription"
@@ -517,8 +514,59 @@ function CreateJob() {
 
             </div>
 
-            {/* JOB DETAILS IMAGE */}
+            {/* APPLICATION DETAILS */}
+            <div className="create-job-field full-width application-settings">
 
+              <div className="seo-heading">
+                <h3>Application Details</h3>
+                <p>
+                  Add an email address or website where job seekers can apply.
+                </p>
+              </div>
+
+              <label htmlFor="applicationType">
+                Application Method
+              </label>
+
+              <select
+                id="applicationType"
+                name="applicationType"
+                value={formData.applicationType}
+                onChange={handleChange}
+                disabled={saving}
+              >
+                <option value="">Select application method</option>
+                <option value="Website">Website Link</option>
+                <option value="Email">Email Address</option>
+              </select>
+
+              <label htmlFor="applicationLink">
+                {formData.applicationType === "Email"
+                  ? "Application Email"
+                  : "Application Website URL"}
+              </label>
+
+              <input
+                id="applicationLink"
+                type="text"
+                name="applicationLink"
+                value={formData.applicationLink}
+                onChange={handleChange}
+                placeholder={
+                  formData.applicationType === "Email"
+                    ? "careers@company.com"
+                    : "https://company.com/apply"
+                }
+                disabled={saving}
+              />
+
+              <small>
+                Optional. Leave both fields empty if applicants should not be redirected to an external application page.
+              </small>
+
+            </div>
+
+            {/* JOB DETAILS IMAGE */}
             <div className="create-job-field full-width">
 
               <label>Job Details Image (Optional)</label>
@@ -532,16 +580,9 @@ function CreateJob() {
                     htmlFor="jobDetailsImage"
                   >
                     <ImagePlus size={38} />
-
                     <strong>Upload Job Image</strong>
-
-                    <span>
-                      Click here to select an image
-                    </span>
-
-                    <small>
-                      JPG, PNG or WEBP · Maximum 5MB
-                    </small>
+                    <span>Click here to select an image</span>
+                    <small>JPG, PNG or WEBP · Maximum 5MB</small>
 
                     <input
                       ref={imageInputRef}
@@ -575,7 +616,6 @@ function CreateJob() {
 
                     <div className="job-image-preview-info">
                       <ImagePlus size={17} />
-
                       <span>{jobImage?.name}</span>
                     </div>
 
@@ -592,7 +632,6 @@ function CreateJob() {
             </div>
 
             {/* APPLICATION DEADLINE */}
-
             <div className="create-job-field">
               <label htmlFor="deadline">
                 Application Deadline
@@ -612,7 +651,6 @@ function CreateJob() {
           </div>
 
           {/* ERROR MESSAGE */}
-
           {message && (
             <p className="create-job-error" role="alert">
               {message}
@@ -620,7 +658,6 @@ function CreateJob() {
           )}
 
           {/* UPLOAD STATUS */}
-
           {uploadingImage && (
             <p className="job-image-upload-status">
               <UploadCloud size={18} />
@@ -629,7 +666,6 @@ function CreateJob() {
           )}
 
           {/* ACTION BUTTONS */}
-
           <div className="create-job-actions">
 
             <button

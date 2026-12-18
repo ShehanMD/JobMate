@@ -20,6 +20,8 @@ import {
   getJobDisplayStatus,
 } from "../../services/jobService";
 
+import { formatRichText } from "../../utils/richText";
+
 import "./JobDetails.css";
 
 function JobDetails() {
@@ -252,9 +254,18 @@ function JobDetails() {
             Job Description
           </h3>
 
-          <p className="job-details-description">
-            {job.description || "No job description provided."}
-          </p>
+          {job.description ? (
+            <div
+              className="job-details-description rich-text-display"
+              dangerouslySetInnerHTML={{
+                __html: formatRichText(job.description),
+              }}
+            />
+          ) : (
+            <p className="job-details-description">
+              No job description provided.
+            </p>
+          )}
         </section>
 
         {/* Requirements */}
@@ -264,9 +275,18 @@ function JobDetails() {
             Requirements
           </h3>
 
-          <p className="job-details-description">
-            {job.requirements || "No requirements specified."}
-          </p>
+          {job.requirements ? (
+            <div
+              className="job-details-description rich-text-display"
+              dangerouslySetInnerHTML={{
+                __html: formatRichText(job.requirements),
+              }}
+            />
+          ) : (
+            <p className="job-details-description">
+              No requirements specified.
+            </p>
+          )}
         </section>
 
       </div>

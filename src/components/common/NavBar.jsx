@@ -27,6 +27,7 @@ const findJobsMenu = [
   { label: "Internship Opportunities", path: "/jobs?type=Internship" },
   { label: "Contract", path: "/jobs?type=Contract" },
   { label: "Freelance", path: "/jobs?type=Freelance" },
+  { label: "Government Jobs", path: "/jobs?type=Government" },
 ];
 
 // ======================================
@@ -34,6 +35,10 @@ const findJobsMenu = [
 // ======================================
 
 const skilledWorkersMenu = [
+  {
+    label: "All Ads",
+    path: "/workers",
+  },
   {
     label: "Electricians",
     path: "/workers?category=Electrician",
@@ -90,7 +95,6 @@ function Navbar() {
   };
 
   const [menuOpen, setMenuOpen] = useState(false);
-
   const [profileOpen, setProfileOpen] = useState(false);
 
   const {
@@ -101,11 +105,9 @@ function Navbar() {
   } = useAuth();
 
   const navigate = useNavigate();
-
   const profileRef = useRef(null);
 
   const [notifOpen, setNotifOpen] = useState(false);
-
   const notifRef = useRef(null);
 
   // ======================================
@@ -172,7 +174,6 @@ function Navbar() {
       await logout();
 
       setProfileOpen(false);
-
       closeMenu();
 
       navigate("/");
@@ -201,7 +202,6 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-
       <div className="navbar-container">
 
         {/* LOGO */}
@@ -216,9 +216,7 @@ function Navbar() {
           </span>
         </NavLink>
 
-        {/* ======================================
-            NAVIGATION LINKS
-        ====================================== */}
+        {/* NAVIGATION LINKS */}
 
         <div
           className={`navbar-links ${
@@ -241,16 +239,13 @@ function Navbar() {
             Home
           </NavLink>
 
-          {/* ======================================
-              FIND JOBS DROPDOWN
-          ====================================== */}
+          {/* FIND JOBS DROPDOWN */}
 
           <div
             className={`nav-dropdown ${
               openDropdown === "jobs" ? "open" : ""
             }`}
           >
-
             <NavLink
               to="/jobs"
               onClick={(e) => {
@@ -276,7 +271,6 @@ function Navbar() {
             </NavLink>
 
             <div className="nav-dropdown-menu">
-
               {findJobsMenu.map((item, index) => (
                 <NavLink
                   key={index}
@@ -287,21 +281,16 @@ function Navbar() {
                   {item.label}
                 </NavLink>
               ))}
-
             </div>
-
           </div>
 
-          {/* ======================================
-              SKILLED WORKERS DROPDOWN
-          ====================================== */}
+          {/* SKILLED WORKERS DROPDOWN */}
 
           <div
             className={`nav-dropdown ${
               openDropdown === "workers" ? "open" : ""
             }`}
           >
-
             <NavLink
               to="/workers"
               onClick={(e) => {
@@ -327,7 +316,6 @@ function Navbar() {
             </NavLink>
 
             <div className="nav-dropdown-menu">
-
               {skilledWorkersMenu.map((item, index) => (
                 <NavLink
                   key={index}
@@ -338,9 +326,7 @@ function Navbar() {
                   {item.label}
                 </NavLink>
               ))}
-
             </div>
-
           </div>
 
           {/* ABOUT */}
@@ -353,7 +339,11 @@ function Navbar() {
             About
           </NavLink>
 
-          <NavLink to="/categories" onClick={closeMenu} className="nav-item">
+          <NavLink
+            to="/categories"
+            onClick={closeMenu}
+            className="nav-item"
+          >
             Categories
           </NavLink>
 
@@ -361,7 +351,6 @@ function Navbar() {
 
           {!currentUser && (
             <div className="mobile-actions">
-
               <NavLink
                 to="/login"
                 onClick={closeMenu}
@@ -377,20 +366,14 @@ function Navbar() {
               >
                 Sign Up
               </NavLink>
-
             </div>
           )}
-
         </div>
 
-        {/* ======================================
-            RIGHT SIDE ACTIONS
-        ====================================== */}
+        {/* RIGHT SIDE ACTIONS */}
 
         <div className="navbar-actions">
-
           {!currentUser ? (
-
             <>
               <NavLink
                 to="/login"
@@ -406,20 +389,14 @@ function Navbar() {
                 Sign Up
               </NavLink>
             </>
-
           ) : (
-
             <>
-
-              {/* ======================================
-                  NOTIFICATIONS
-              ====================================== */}
+              {/* NOTIFICATIONS */}
 
               <div
                 className="pj-notif-wrapper"
                 ref={notifRef}
               >
-
                 <button
                   type="button"
                   className="pj-notif-btn"
@@ -429,7 +406,6 @@ function Navbar() {
                   }}
                   aria-label="Notifications"
                 >
-
                   <Bell
                     size={21}
                     strokeWidth={2}
@@ -440,17 +416,12 @@ function Navbar() {
                       {unreadCount}
                     </span>
                   )}
-
                 </button>
 
                 {notifOpen && (
-
                   <div className="pj-notif-popup">
-
                     <div className="pj-notif-header">
-
                       <div className="pj-notif-title-wrap">
-
                         <button
                           type="button"
                           className="pj-notif-back-btn"
@@ -464,15 +435,11 @@ function Navbar() {
                         </button>
 
                         <h4>Notifications</h4>
-
                       </div>
-
                     </div>
 
                     <div className="pj-notif-list">
-
                       {notifications.map((item) => (
-
                         <div
                           key={item.id}
                           className={`pj-notif-item ${
@@ -488,38 +455,25 @@ function Navbar() {
                             )
                           }
                         >
-
                           <div className="pj-notif-item-top">
-
                             <strong>{item.title}</strong>
-
                             <span>{item.time}</span>
-
                           </div>
 
                           <p>{item.message}</p>
-
                         </div>
-
                       ))}
-
                     </div>
-
                   </div>
-
                 )}
-
               </div>
 
-              {/* ======================================
-                  PROFILE MENU
-              ====================================== */}
+              {/* PROFILE MENU */}
 
               <div
                 className="profile-menu"
                 ref={profileRef}
               >
-
                 <button
                   type="button"
                   className="profile-trigger"
@@ -528,21 +482,16 @@ function Navbar() {
                     setNotifOpen(false);
                   }}
                 >
-
                   {currentUser.photoURL ? (
-
                     <img
                       src={currentUser.photoURL}
                       alt="Profile"
                       className="navbar-avatar"
                     />
-
                   ) : (
-
                     <div className="navbar-avatar-placeholder">
                       <UserRound size={19} />
                     </div>
-
                   )}
 
                   <span>
@@ -552,26 +501,20 @@ function Navbar() {
                   </span>
 
                   <ChevronDown size={15} />
-
                 </button>
 
                 {profileOpen && (
-
                   <div className="profile-dropdown">
-
                     <div className="dropdown-user-info">
-
                       <strong>
                         {userData?.name || "User"}
                       </strong>
 
                       <small>{currentUser.email}</small>
-
                     </div>
 
                     {(isAdmin ||
                       userData?.role === "worker") && (
-
                       <NavLink
                         to={dashboardPath}
                         onClick={() => setProfileOpen(false)}
@@ -579,7 +522,6 @@ function Navbar() {
                         <LayoutDashboard size={17} />
                         Dashboard
                       </NavLink>
-
                     )}
 
                     <NavLink
@@ -594,22 +536,14 @@ function Navbar() {
                       <LogOut size={17} />
                       Sign Out
                     </button>
-
                   </div>
-
                 )}
-
               </div>
-
             </>
-
           )}
-
         </div>
 
-        {/* ======================================
-            MOBILE MENU BUTTON
-        ====================================== */}
+        {/* MOBILE MENU BUTTON */}
 
         <button
           type="button"
@@ -620,17 +554,13 @@ function Navbar() {
           }}
           aria-label="Toggle menu"
         >
-
           {menuOpen ? (
             <X size={24} />
           ) : (
             <Menu size={24} />
           )}
-
         </button>
-
       </div>
-
     </nav>
   );
 }

@@ -22,6 +22,8 @@ import {
   isJobExpired,
 } from "../services/jobService";
 
+import { formatRichText } from "../utils/richText";
+
 import "./PublicJobDetails.css";
 
 // ======================================
@@ -68,26 +70,78 @@ const getEmploymentType = (type) => {
     Internship: "INTERN",
     Contract: "CONTRACTOR",
     Freelance: "CONTRACTOR",
+    Government: "OTHER",
   };
 
   return types[type] || "OTHER";
 };
 
 // ======================================
-// HTML ESCAPE
+// APPLICATION URL
 // ======================================
 
-const escapeHTML = (value) => {
-  return String(value || "").replace(
-    /[&<>"']/g,
-    (char) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    })[char]
-  );
+const getApplicationUrl = (job) => {
+  const value = String(
+    job?.applicationLink || ""
+  ).trim();
+
+  if (!value) return "";
+
+  // GMAIL APPLICATION
+  if (job.applicationType === "Email") {
+    const email = value.replace(/^mailto:/i, "");
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return "";
+    }
+
+    const subject = `Application for ${
+      job.title || "Job"
+    }`;
+
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      email
+    )}&su=${encodeURIComponent(subject)}`;
+  }
+
+  // WEBSITE APPLICATION
+  if (job.applicationType === "Website") {
+    try {
+      const url = /^https?:\/\//i.test(value)
+        ? value
+        : `https://${value}`;
+
+      const parsedUrl = new URL(url);
+
+      if (
+        !["http:", "https:"].includes(parsedUrl.protocol) ||
+        !parsedUrl.hostname.includes(".")
+      ) {
+        return "";
+      }
+
+      return parsedUrl.href;
+    } catch {
+      return "";
+    }
+  }
+
+  return "";
+};
+
+// ======================================
+// HTML TO PLAIN TEXT
+// ======================================
+
+const htmlToPlainText = (value) => {
+  const formatted = formatRichText(value || "");
+
+  const tempElement = document.createElement("div");
+  tempElement.innerHTML = formatted;
+
+  return (tempElement.textContent || "")
+    .replace(/\s+/g, " ")
+    .trim();
 };
 
 // ======================================
@@ -95,23 +149,15 @@ const escapeHTML = (value) => {
 // ======================================
 
 const createSchemaDescription = (job) => {
-  const paragraphs = [
-    job.description,
-    job.requirements
-      ? `Requirements:\n${job.requirements}`
-      : "",
-  ].filter(Boolean);
+  const description = formatRichText(job.description || "");
 
-  return paragraphs
-    .map((paragraph) => {
-      return String(paragraph)
-        .split(/\n+/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => `<p>${escapeHTML(line)}</p>`)
-        .join("");
-    })
-    .join("");
+  const requirements = job.requirements
+    ? `<p><strong>Requirements:</strong></p>${formatRichText(
+        job.requirements
+      )}`
+    : "";
+
+  return `${description}${requirements}`;
 };
 
 // ======================================
@@ -233,6 +279,12 @@ function PublicJobDetails() {
     !isJobExpired(job);
 
   // ======================================
+  // APPLICATION LINK
+  // ======================================
+
+  const applicationUrl = getApplicationUrl(job);
+
+  // ======================================
   // SEO META TAGS + JOBPOSTING SCHEMA
   // ======================================
 
@@ -268,9 +320,7 @@ function PublicJobDetails() {
 
     const seoDescription =
       String(job.seoDescription || "").trim() ||
-      String(job.description || "")
-        .replace(/\s+/g, " ")
-        .slice(0, 155);
+      htmlToPlainText(job.description).slice(0, 155);
 
     document.title = seoTitle;
 
@@ -384,7 +434,6 @@ function PublicJobDetails() {
       schemaScript.id = "patta-jobposting-schema";
       schemaScript.textContent = JSON.stringify(schema);
 
-      // Avoid multiple JobPosting scripts.
       document
         .getElementById("patta-jobposting-schema")
         ?.remove();
@@ -412,7 +461,7 @@ function PublicJobDetails() {
       if (navigator.share) {
         await navigator.share({
           title: job?.seoTitle || job?.title || "Job Opportunity",
-          text: job?.seoDescription || job?.description || "",
+          text: job?.seoDescription || htmlToPlainText(job?.description),
           url,
         });
       } else if (navigator.clipboard?.writeText) {
@@ -576,9 +625,18 @@ function PublicJobDetails() {
                 Job Description
               </h2>
 
-              <p className="public-job-description-text">
-                {job.description || "No description provided."}
-              </p>
+              {job.description ? (
+                <div
+                  className="public-job-description-text rich-text-display"
+                  dangerouslySetInnerHTML={{
+                    __html: formatRichText(job.description),
+                  }}
+                />
+              ) : (
+                <p className="public-job-description-text">
+                  No description provided.
+                </p>
+              )}
 
             </section>
 
@@ -591,9 +649,18 @@ function PublicJobDetails() {
                 Requirements
               </h2>
 
-              <p className="public-job-description-text">
-                {job.requirements || "No requirements specified."}
-              </p>
+              {job.requirements ? (
+                <div
+                  className="public-job-description-text rich-text-display"
+                  dangerouslySetInnerHTML={{
+                    __html: formatRichText(job.requirements),
+                  }}
+                />
+              ) : (
+                <p className="public-job-description-text">
+                  No requirements specified.
+                </p>
+              )}
 
             </section>
 
@@ -688,6 +755,19 @@ function PublicJobDetails() {
                   </strong>
                 </div>
               </div>
+
+              {/* APPLY NOW BUTTON */}
+
+              {applicationUrl && (
+                <a
+                  href={applicationUrl}
+                  className="public-job-apply-button"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Apply Now
+                </a>
+              )}
 
               <button
                 type="button"

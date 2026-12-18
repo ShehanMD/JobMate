@@ -49,6 +49,9 @@ function DistrictDropdown({
     >
       <option value="">{placeholder}</option>
 
+      {/* Island Wide Option */}
+      <option value="Island Wide">Island Wide</option>
+
       {districts.map((district) => (
         <option key={district} value={district}>
           {district}
