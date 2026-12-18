@@ -14,6 +14,8 @@ import {
   FileText,
   ClipboardList,
   Share2,
+  X,
+  Maximize2,
   Image as ImageIcon,
 } from "lucide-react";
 
@@ -80,14 +82,19 @@ const getEmploymentType = (type) => {
 // APPLICATION URL
 // ======================================
 
+const isMobileDevice = () => {
+  if (typeof navigator === "undefined") return false;
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    navigator.userAgent
+  );
+};
+
 const getApplicationUrl = (job) => {
-  const value = String(
-    job?.applicationLink || ""
-  ).trim();
+  const value = String(job?.applicationLink || "").trim();
 
   if (!value) return "";
 
-  // GMAIL APPLICATION
+  // EMAIL APPLICATION
   if (job.applicationType === "Email") {
     const email = value.replace(/^mailto:/i, "");
 
@@ -95,10 +102,14 @@ const getApplicationUrl = (job) => {
       return "";
     }
 
-    const subject = `Application for ${
-      job.title || "Job"
-    }`;
+    const subject = `Application for ${job.title || "Job"}`;
 
+    // Phone එකේදී කෙළින්ම Gmail / Mail App එක open වෙන්න
+    if (isMobileDevice()) {
+      return `mailto:${email}?subject=${encodeURIComponent(subject)}`;
+    }
+
+    // PC එකේදී Gmail Web open වෙන්න
     return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
       email
     )}&su=${encodeURIComponent(subject)}`;
@@ -107,10 +118,7 @@ const getApplicationUrl = (job) => {
   // WEBSITE APPLICATION
   if (job.applicationType === "Website") {
     try {
-      const url = /^https?:\/\//i.test(value)
-        ? value
-        : `https://${value}`;
-
+      const url = /^https?:\/\//i.test(value) ? value : `https://${value}`;
       const parsedUrl = new URL(url);
 
       if (
@@ -128,7 +136,6 @@ const getApplicationUrl = (job) => {
 
   return "";
 };
-
 // ======================================
 // HTML TO PLAIN TEXT
 // ======================================
@@ -234,6 +241,30 @@ function PublicJobDetails() {
   const [imageError, setImageError] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
 
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [imageZoom, setImageZoom] = useState(1);
+
+  useEffect(() => {
+    if (!isImageModalOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsImageModalOpen(false);
+        setImageZoom(1);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isImageModalOpen]);
+
   // ======================================
   // FIRESTORE JOB LISTENER
   // ======================================
@@ -283,6 +314,7 @@ function PublicJobDetails() {
   // ======================================
 
   const applicationUrl = getApplicationUrl(job);
+  const isMailtoLink = applicationUrl.startsWith("mailto:");
 
   // ======================================
   // SEO META TAGS + JOBPOSTING SCHEMA
@@ -591,15 +623,35 @@ function PublicJobDetails() {
           </p>
         )}
 
-        {/* JOB IMAGE */}
+{/* JOB IMAGE */}
 
         {job.imageUrl && !imageError && (
-          <div className="public-job-details-image">
+          <div
+            className="public-job-details-image"
+            onClick={() => {
+              setIsImageModalOpen(true);
+              setImageZoom(1);
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label="View full screen job image"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                setIsImageModalOpen(true);
+                setImageZoom(1);
+              }
+            }}
+          >
             <img
               src={job.imageUrl}
               alt={`${job.title} at ${job.company}`}
               onError={() => setImageError(true)}
             />
+            <span className="public-job-image-zoom-hint">
+              <Maximize2 size={15} />
+              Tap to zoom
+            </span>
           </div>
         )}
 
@@ -762,8 +814,8 @@ function PublicJobDetails() {
                 <a
                   href={applicationUrl}
                   className="public-job-apply-button"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={isMailtoLink ? undefined : "_blank"}
+                  rel={isMailtoLink ? undefined : "noopener noreferrer"}
                 >
                   Apply Now
                 </a>
@@ -796,6 +848,30 @@ function PublicJobDetails() {
         </div>
 
       </div>
+
+{/* FULL SCREEN IMAGE MODAL */}
+      {isImageModalOpen && job.imageUrl && (
+        <div
+          className="job-image-lightbox"
+          onClick={() => setIsImageModalOpen(false)}
+        >
+          <button
+            type="button"
+            className="lightbox-close-btn"
+            onClick={() => setIsImageModalOpen(false)}
+            aria-label="Close full screen image"
+          >
+            <X size={22} />
+          </button>
+
+          <img
+            src={job.imageUrl}
+            alt={`${job.title} at ${job.company}`}
+            className="job-image-lightbox-img"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </main>
   );
 }
