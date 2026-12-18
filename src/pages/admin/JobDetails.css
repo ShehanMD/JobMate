@@ -236,3 +236,52 @@
     gap: 20px;
   }
 }
+
+
+/* Rich text formatting inside job details */
+
+.rich-text-display {
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+}
+
+.rich-text-display p {
+  margin: 0 0 12px;
+}
+
+.rich-text-display ul,
+.rich-text-display ol {
+  padding-left: 25px;
+  margin: 12px 0;
+}
+
+.rich-text-display li {
+  margin-bottom: 7px;
+}
+
+.rich-text-display strong,
+.rich-text-display b {
+  font-weight: 700;
+}
+
+.rich-text-display em,
+.rich-text-display i {
+  font-style: italic;
+}
+
+.rich-text-display u {
+  text-decoration: underline;
+}
+
+.rich-text-display a {
+  color: #15803d;
+  text-decoration: underline;
+}
+
+.rich-text-display blockquote {
+  margin: 12px 0;
+  padding: 10px 15px;
+  border-left: 3px solid #16a34a;
+  background: #f0fdf4;
+}
+

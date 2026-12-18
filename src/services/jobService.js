@@ -103,7 +103,6 @@ const sortJobs = (jobs) => {
 // ========================================
 
 export const createJob = async (formData, status) => {
-
   const newJob = {
     // BASIC JOB DETAILS
 
@@ -119,13 +118,9 @@ export const createJob = async (formData, status) => {
 
     category: String(formData.category || "").trim(),
 
-    description: String(
-      formData.description || ""
-    ).trim(),
+    description: String(formData.description || "").trim(),
 
-    requirements: String(
-      formData.requirements || ""
-    ).trim(),
+    requirements: String(formData.requirements || "").trim(),
 
     deadline: formData.deadline || null,
 
@@ -133,24 +128,28 @@ export const createJob = async (formData, status) => {
     // JOB IMAGE
     // ====================================
 
-    imageUrl: String(
-      formData.imageUrl || ""
-    ).trim(),
+    imageUrl: String(formData.imageUrl || "").trim(),
 
     // ====================================
     // SEO INFORMATION
     // ====================================
 
-    keywords: normalizeKeywords(
-      formData.keywords
-    ),
+    keywords: normalizeKeywords(formData.keywords),
 
-    seoTitle: String(
-      formData.seoTitle || ""
+    seoTitle: String(formData.seoTitle || "").trim(),
+
+    seoDescription: String(formData.seoDescription || "").trim(),
+
+    // ====================================
+    // APPLICATION DETAILS
+    // ====================================
+
+    applicationType: String(
+      formData.applicationType || ""
     ).trim(),
 
-    seoDescription: String(
-      formData.seoDescription || ""
+    applicationLink: String(
+      formData.applicationLink || ""
     ).trim(),
 
     // ====================================
@@ -174,10 +173,7 @@ export const createJob = async (formData, status) => {
     updatedAt: serverTimestamp(),
   };
 
-  const docRef = await addDoc(
-    jobsCollection,
-    newJob
-  );
+  const docRef = await addDoc(jobsCollection, newJob);
 
   return docRef.id;
 };
@@ -186,16 +182,11 @@ export const createJob = async (formData, status) => {
 // UPDATE EXISTING JOB
 // ========================================
 
-export const updateJob = async (
-  jobId,
-  updatedData
-) => {
-
+export const updateJob = async (jobId, updatedData) => {
   const jobRef = doc(db, "jobs", jobId);
 
   const updates = {
     ...updatedData,
-
     updatedAt: serverTimestamp(),
   };
 
@@ -227,10 +218,21 @@ export const updateJob = async (
     ).trim();
   }
 
-  await updateDoc(
-    jobRef,
-    updates
-  );
+  // Clean application type.
+  if ("applicationType" in updatedData) {
+    updates.applicationType = String(
+      updatedData.applicationType || ""
+    ).trim();
+  }
+
+  // Clean application link.
+  if ("applicationLink" in updatedData) {
+    updates.applicationLink = String(
+      updatedData.applicationLink || ""
+    ).trim();
+  }
+
+  await updateDoc(jobRef, updates);
 };
 
 // ========================================
@@ -238,12 +240,7 @@ export const updateJob = async (
 // ========================================
 
 export const deleteJob = async (jobId) => {
-
-  const jobRef = doc(
-    db,
-    "jobs",
-    jobId
-  );
+  const jobRef = doc(db, "jobs", jobId);
 
   await deleteDoc(jobRef);
 };
@@ -252,11 +249,7 @@ export const deleteJob = async (jobId) => {
 // ADMIN: SUBSCRIBE TO ALL JOBS
 // ========================================
 
-export const subscribeToAllJobs = (
-  callback,
-  onError
-) => {
-
+export const subscribeToAllJobs = (callback, onError) => {
   return onSnapshot(
     jobsCollection,
 
@@ -277,11 +270,7 @@ export const subscribeToAllJobs = (
 // PUBLIC: SUBSCRIBE TO ACTIVE JOBS
 // ========================================
 
-export const subscribeToPublicJobs = (
-  callback,
-  onError
-) => {
-
+export const subscribeToPublicJobs = (callback, onError) => {
   const activeJobsQuery = query(
     jobsCollection,
     where("status", "==", "Active")
@@ -307,12 +296,7 @@ export const subscribeToPublicJobs = (
 // SUBSCRIBE TO A SINGLE JOB
 // ========================================
 
-export const subscribeToJob = (
-  jobId,
-  callback,
-  onError
-) => {
-
+export const subscribeToJob = (jobId, callback, onError) => {
   return onSnapshot(
     doc(db, "jobs", jobId),
 
