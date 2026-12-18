@@ -160,7 +160,6 @@ const workerCategories = [
   },
 ];
 
-
 /* =========================================
    JOB DATE HELPERS
 ========================================= */
@@ -202,7 +201,7 @@ function formatJobDate(job) {
 }
 
 /* =========================================
-   LATEST JOB CARD
+   LATEST JOB CARD (COMPACT)
 ========================================= */
 
 function LatestJobCard({ job }) {
@@ -210,7 +209,7 @@ function LatestJobCard({ job }) {
     <article className="latest-job-card">
       <div className="latest-job-top">
         <div className="latest-job-company-icon">
-          <Building2 size={25} />
+          <Building2 size={18} />
         </div>
 
         <span className="latest-job-category">
@@ -222,30 +221,26 @@ function LatestJobCard({ job }) {
         <h3>{job.title || "Untitled Job"}</h3>
 
         <p className="latest-job-company">
-          <Building2 size={15} />
+          <Building2 size={13} />
           <span>{job.company || "Company not specified"}</span>
         </p>
 
         <div className="latest-job-info">
           <span>
-            <MapPin size={16} />
+            <MapPin size={14} />
             {job.location || "Location not specified"}
           </span>
 
           <span>
-            <BriefcaseBusiness size={16} />
+            <BriefcaseBusiness size={14} />
             {job.type || "Not specified"}
           </span>
 
           <span>
-            <Wallet size={16} />
+            <Wallet size={14} />
             {job.salary || "Negotiable"}
           </span>
         </div>
-
-        <p className="latest-job-description">
-          {job.description || "View the job details for more information."}
-        </p>
       </div>
 
       <div className="latest-job-footer">
@@ -254,7 +249,7 @@ function LatestJobCard({ job }) {
         </span>
 
         <Link to="/jobs" className="latest-job-view">
-          View Jobs <ArrowRight size={16} />
+          View Jobs <ArrowRight size={14} />
         </Link>
       </div>
     </article>
@@ -310,7 +305,6 @@ function Home() {
 
   return (
     <main className="home-page">
-
       {/* WINTER SNOWFALL ANIMATION */}
       <SeasonThemes theme="snow" count={45} />
 
@@ -416,6 +410,25 @@ function Home() {
               </Link>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* HORIZONTAL AD BANNER */}
+
+      <section className="home-ad-section" aria-label="Advertisement">
+        <div className="section-container">
+          <a
+            href="https://wa.me/94751302004?text=Hi%20PattaJobs%2C%20I%20would%20like%20to%20advertise%20on%20your%20website."
+            target="_blank"
+            rel="noopener noreferrer"
+            className="home-ad-banner-link"
+          >
+            <img
+              src="/images/home-ad-banner.png"
+              alt="Advertise on PattaJobs - Click to contact via WhatsApp"
+              className="home-ad-banner-img"
+            />
+          </a>
         </div>
       </section>
 
@@ -559,7 +572,7 @@ function Home() {
               </div>
               <h3>View Details</h3>
               <p>
-                Check job requirements or learn more about a worker's
+                Check job requirements or learn more about a worker&apos;s
                 skills and experience.
               </p>
             </article>
@@ -571,14 +584,13 @@ function Home() {
               </div>
               <h3>Take the Next Step</h3>
               <p>
-                Follow the employer's application instructions or contact
+                Follow the employer&apos;s application instructions or contact
                 the skilled professional.
               </p>
             </article>
           </div>
         </div>
       </section>
-
     </main>
   );
 }
