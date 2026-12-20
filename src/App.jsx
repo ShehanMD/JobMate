@@ -57,6 +57,19 @@ import "./App.css";
 // ==========================================
 // APP CONTENT
 // ==========================================
+function AnalyticsTracker() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (window.gtag) {
+      window.gtag("config", "G-MGM64JXX6Y", {
+        page_path: location.pathname + location.search,
+      });
+    }
+  }, [location]);
+
+  return null;
+}
 
 function AppContent() {
   const location = useLocation();
@@ -342,7 +355,7 @@ function App() {
       <div className="website-content">
 
         <BrowserRouter>
-
+          <AnalyticsTracker />
           <PublicJobsProvider>
 
             <AuthProvider>
