@@ -8,7 +8,7 @@ import React, {
 
 import {
   useSearchParams,
-  useNavigate,
+  Link,
 } from "react-router-dom";
 
 import {
@@ -373,7 +373,9 @@ function CompanyLogo({ job }) {
 // JOB CARD
 // ========================================
 
-function JobCard({ job, onViewDetails }) {
+function JobCard({ job }) {
+  const jobUrl = job?.id ? `/jobs/${job.id}` : "/jobs";
+
   return (
     <motion.article
       className="public-job-card"
@@ -384,29 +386,28 @@ function JobCard({ job, onViewDetails }) {
         transition: { duration: 0.2 },
       }}
     >
-
       <div className="public-job-card-main">
-
         <div className="public-job-company-icon">
           <CompanyLogo job={job} />
         </div>
 
         <div className="public-job-card-heading">
-
           <div className="public-job-title-row">
-
             <h3>
-              {job.title || "Untitled Job"}
+              <Link
+                to={jobUrl}
+                style={{ color: "inherit", textDecoration: "none" }}
+              >
+                {job.title || "Untitled Job"}
+              </Link>
             </h3>
 
             <span className="public-job-category">
               {job.category || "Other"}
             </span>
-
           </div>
 
           <div className="public-job-company-row">
-
             <span className="public-job-company">
               <Building2 size={14} />
 
@@ -418,15 +419,11 @@ function JobCard({ job, onViewDetails }) {
 
               {formatPostedAgo(job.createdAt)}
             </span>
-
           </div>
-
         </div>
-
       </div>
 
       <div className="public-job-info">
-
         <span title="Location">
           <MapPin size={15} />
 
@@ -444,35 +441,32 @@ function JobCard({ job, onViewDetails }) {
 
           {job.salary || "Negotiable"}
         </span>
-
       </div>
 
       <div className="public-job-card-footer">
-
         <div className="public-job-deadline">
-
           <CalendarDays size={15} />
 
           <span>
             Deadline: {formatDate(job.deadline)}
           </span>
-
         </div>
 
-        <motion.button
-          type="button"
-          className="public-job-view-btn"
-          onClick={() => onViewDetails(job)}
+        <motion.div
           whileHover={{ scale: 1.04 }}
           whileTap={{ scale: 0.96 }}
         >
-          <span>View Details</span>
+          <Link
+            to={jobUrl}
+            className="public-job-view-btn"
+            style={{ textDecoration: "none" }}
+          >
+            <span>View Details</span>
 
-          <ArrowRight size={15} />
-        </motion.button>
-
+            <ArrowRight size={15} />
+          </Link>
+        </motion.div>
       </div>
-
     </motion.article>
   );
 }
@@ -625,8 +619,6 @@ function MultiSelectDropdown({
 
 function JobsPage() {
   const { jobs, loading, error } = usePublicJobs();
-
-  const navigate = useNavigate();
 
   const [searchParams, setSearchParams] =
     useSearchParams();
@@ -852,14 +844,7 @@ function JobsPage() {
   // OPEN INDIVIDUAL JOB DETAILS PAGE
   // ========================================
 
-  const handleViewDetails = (job) => {
-    if (!job?.id) {
-      console.error("Job ID is missing:", job);
-      return;
-    }
 
-    navigate(`/jobs/${job.id}`);
-  };
 
   // ========================================
   // RENDER
@@ -1217,7 +1202,6 @@ function JobsPage() {
                       <JobCard
                         key={job.id}
                         job={job}
-                        onViewDetails={handleViewDetails}
                       />
 
                     ))}
