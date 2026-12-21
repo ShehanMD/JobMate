@@ -87,6 +87,22 @@ function updateMeta(name, content, attribute = "name") {
   element.setAttribute("content", content);
 }
 
+function setCanonical(url) {
+  const existing = document.head.querySelectorAll('link[rel="canonical"]');
+  existing.forEach((el, index) => {
+    if (index > 0) el.remove();
+  });
+
+  let canonical = existing[0];
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.setAttribute("rel", "canonical");
+    document.head.appendChild(canonical);
+  }
+
+  canonical.setAttribute("href", url);
+}
+
 function SEO() {
   const location = useLocation();
 
@@ -101,6 +117,18 @@ function SEO() {
       pathname === "/profile" ||
       pathname === "/owner-control";
 
+// Individual public job pages (/jobs/:id)
+  const isPublicJobDetails = /^\/jobs\/[^/]+$/.test(pathname);
+
+  const canonicalUrl = `${SITE_URL}${pathname === "/" ? "/" : pathname}`;
+
+    if (isPublicJobDetails) {
+      updateMeta("robots", "index, follow");
+      setCanonical(canonicalUrl);
+      updateMeta("og:url", canonicalUrl, "property");
+      return;
+    }
+
     const shouldIndex =
       page?.index === true && !isAdminPage && !isDashboardPage;
 
@@ -110,8 +138,6 @@ function SEO() {
     const description =
       page?.description ||
       "Find job opportunities and connect with skilled workers across Sri Lanka with PattaJobs.";
-
-    const canonicalUrl = `${SITE_URL}${pathname === "/" ? "/" : pathname}`;
 
     // Page title
     document.title = title;
@@ -124,17 +150,7 @@ function SEO() {
     );
 
     // Canonical URL
-    let canonical = document.head.querySelector(
-      'link[rel="canonical"]'
-    );
-
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.setAttribute("rel", "canonical");
-      document.head.appendChild(canonical);
-    }
-
-    canonical.setAttribute("href", canonicalUrl);
+    setCanonical(canonicalUrl);
 
     // Open Graph
     updateMeta("og:type", "website", "property");
@@ -147,7 +163,6 @@ function SEO() {
     updateMeta("twitter:card", "summary_large_image");
     updateMeta("twitter:title", title);
     updateMeta("twitter:description", description);
-
   }, [location.pathname]);
 
   return null;

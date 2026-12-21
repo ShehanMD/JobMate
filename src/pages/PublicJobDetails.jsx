@@ -171,13 +171,16 @@ const createSchemaDescription = (job) => {
 // ADD / UPDATE META TAG
 // ======================================
 
-const updateMetaTag = (selector, attribute, content) => {
+const updateMetaTag = (selector, attribute, content, createAttr) => {
   let element = document.head.querySelector(selector);
 
   const created = !element;
 
   if (!element) {
     element = document.createElement("meta");
+    if (createAttr) {
+      element.setAttribute(createAttr.attr, createAttr.value);
+    }
     document.head.appendChild(element);
   }
 
@@ -333,7 +336,8 @@ function PublicJobDetails() {
         updateMetaTag(
           'meta[name="robots"]',
           "content",
-          "noindex,follow"
+          "noindex, follow",
+          { attr: "name", value: "robots" }
         )
       );
 
@@ -343,12 +347,11 @@ function PublicJobDetails() {
       };
     }
 
-    const pageUrl =
-      `${window.location.origin}/jobs/${job.id}`;
+    const pageUrl = `https://pattajobs.lk/jobs/${job.id}`;
 
     const seoTitle =
       String(job.seoTitle || "").trim() ||
-      `${job.title} Jobs in ${job.location} | PattaJobs`;
+      `${job.title} Jobs in ${job.location || "Sri Lanka"} | PattaJobs`;
 
     const seoDescription =
       String(job.seoDescription || "").trim() ||
@@ -358,9 +361,19 @@ function PublicJobDetails() {
 
     restorers.push(
       updateMetaTag(
+        'meta[name="robots"]',
+        "content",
+        "index, follow",
+        { attr: "name", value: "robots" }
+      )
+    );
+
+    restorers.push(
+      updateMetaTag(
         'meta[name="description"]',
         "content",
-        seoDescription
+        seoDescription,
+        { attr: "name", value: "description" }
       )
     );
 
@@ -368,7 +381,8 @@ function PublicJobDetails() {
       updateMetaTag(
         'meta[property="og:title"]',
         "content",
-        seoTitle
+        seoTitle,
+        { attr: "property", value: "og:title" }
       )
     );
 
@@ -376,7 +390,8 @@ function PublicJobDetails() {
       updateMetaTag(
         'meta[property="og:description"]',
         "content",
-        seoDescription
+        seoDescription,
+        { attr: "property", value: "og:description" }
       )
     );
 
@@ -384,7 +399,8 @@ function PublicJobDetails() {
       updateMetaTag(
         'meta[property="og:type"]',
         "content",
-        "website"
+        "website",
+        { attr: "property", value: "og:type" }
       )
     );
 
@@ -392,7 +408,8 @@ function PublicJobDetails() {
       updateMetaTag(
         'meta[property="og:url"]',
         "content",
-        pageUrl
+        pageUrl,
+        { attr: "property", value: "og:url" }
       )
     );
 
@@ -401,7 +418,8 @@ function PublicJobDetails() {
         updateMetaTag(
           'meta[property="og:image"]',
           "content",
-          job.imageUrl
+          job.imageUrl,
+          { attr: "property", value: "og:image" }
         )
       );
     }
@@ -453,7 +471,17 @@ function PublicJobDetails() {
       };
 
       if (job.deadline) {
-        schema.validThrough = `${job.deadline}T23:59:59+05:30`;
+        if (
+          typeof job.deadline === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(job.deadline)
+        ) {
+          schema.validThrough = `${job.deadline}T23:59:59+05:30`;
+        } else {
+          const deadlineDate = getDate(job.deadline);
+          if (deadlineDate) {
+            schema.validThrough = deadlineDate.toISOString();
+          }
+        }
       }
 
       if (job.imageUrl) {
@@ -464,7 +492,7 @@ function PublicJobDetails() {
 
       schemaScript.type = "application/ld+json";
       schemaScript.id = "patta-jobposting-schema";
-      schemaScript.textContent = JSON.stringify(schema);
+      schemaScript.textContent = JSON.stringify(schema).replace(/</g, "\\u003c");
 
       document
         .getElementById("patta-jobposting-schema")
